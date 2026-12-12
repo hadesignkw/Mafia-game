@@ -41,6 +41,7 @@ const NIGHT0_SEC = 30; // الليلة الأولى بكل الأوضاع: ٣٠ 
 const DUSK_SEC = 7; // شاشة «الليل» تاخذ ٧ ثواني (محد يقدر يدوس فيها)، فتنضاف عشان الـ٣٠ ثانية تكون كاملة
 const ON = { deal: 20, night0: NIGHT0_SEC + DUSK_SEC, police: 45, doctor: 45, mafia: 60, all: 60, tieMore: 20, pre: 8, vote: 25, result: 8, sniper: 45, grace: 60 };
 const HOST_CMDS = new Set(["settings", "start", "kick", "newGame"]);
+const IDLE_SEC = 15; // «تشك بمنو؟»: آخر ١٥ ثانية من الليل، اللي ما اختار ينطرد
 const CHAT_MAX = 80; // الغرفة تنمسح بعد ١٢ ساعة بدون استخدام
 
 const DEMO_NAMES = ["أحمد", "يوسف", "فهد", "ناصر", "بدر", "سالم", "مشعل", "عبدالله", "خالد", "سعود", "فيصل", "راشد", "حمد", "علي", "محمد"];
@@ -244,12 +245,18 @@ export class Room extends DurableObject {
       await this.closeRoom("المضيف انقطع أكثر من ٥ دقايق، والغرفة تسكّرت.");
       return;
     }
+    if (this.s && this.s.idleDl && Date.now() >= this.s.idleDl - 80) {
+      const s = this.s; s.idleGo = true;
+      try { this.next(true); } catch (e) { console.log("idle", e && e.stack); } finally { s.idleGo = false; s.idleDl = null; }
+      await this.save(); this.broadcast(); await this.schedule();
+      return;
+    }
     if (this.s && this.s.snipeDl && Date.now() >= this.s.snipeDl - 80) {
       try { this.snipeTick(); } catch (e) { console.log("snipe", e && e.stack); }
       await this.save(); this.broadcast(); await this.schedule();
       return;
     }
-    if (this.s && this.s.deadline && (this.s.online || this.s.phase === "night0") && Date.now() >= this.s.deadline - 80) {
+    if (this.s && this.s.deadline && (this.au() || this.s.phase === "night0") && Date.now() >= this.s.deadline - 80) {
       this.s.deadline = null;
       try { this.tick(); } catch (e) { console.log("tick", e && e.stack); }
       await this.save(); this.broadcast(); await this.schedule(); this.rtcEnforce();
@@ -278,8 +285,9 @@ export class Room extends DurableObject {
     s.hostIdleSince = idle ? was || Date.now() : null;
     if (s.hostIdleSince !== was) await this.ctx.storage.put("s", s);
     const at = [ttl];
-    if (s.deadline && (s.online || s.phase === "night0")) at.push(s.deadline);
+    if (s.deadline && (this.au() || s.phase === "night0")) at.push(s.deadline);
     if (s.snipeDl) at.push(s.snipeDl);
+    if (s.idleDl) at.push(s.idleDl);
     if (s.hostIdleSince) at.push(s.hostIdleSince + HOST_GRACE);
     await this.ctx.storage.setAlarm(Math.min(...at));
   }
@@ -346,7 +354,7 @@ export class Room extends DurableObject {
     else if (att.pid && s.players[att.pid]) await this.playerCmd(att.pid, m, ws);
     else return;
     if (!this.s) return; // الغرفة تسكّرت
-    if (s.online) this.autoAdvance();
+    if (this.au()) this.autoAdvance();
     await this.save();
     this.broadcast();
     await this.schedule();
@@ -409,6 +417,17 @@ export class Room extends DurableObject {
     pub.adv = s.phase === "lobby" ? true : this.adv();
     if (s.phase === "lobby" && !s.online) pub.ready = s.ready || {};
     if (s.phase === "night0" && s.deadline) pub.deadline = s.deadline; // الليلة الأولى: عداد ٣٠ ثانية للكل
+    if (this.au()) { pub.auto = true; pub.deadline = s.deadline; }
+    // وقت الطرد: آخر ١٥ ثانية قبل هالوقت يطلع العداد للي ما اختار «تشك بمنو؟»
+    if ((s.phase === "night" || s.phase === "night0") && this.adv()) { const at = s.idleDl || ((this.au() || s.phase === "night0") ? s.deadline : null); if (at) pub.idleAt = at; if (s.idleDl) pub.idleWait = true; }
+    // القاضي الآلي بالنهار: منو باقي ما سولف بالدور
+    if (this.au() && s.phase === "day") pub.talkQ = (s.talkQ || []).filter((i) => s.alive[i]);
+    // للكل: عدد المافيا باللعبة (من البداية، ما يبين منو طلع منهم) وكم تفتيش باقي للشرطة
+    if (s.phase !== "lobby" && s.order.length) {
+      pub.mafiaN = s.order.filter((i) => isM(s.roles[i])).length;
+      pub.qLeft = s.order.filter((i) => s.roles[i] === "cop").reduce((a, i) => a + Math.max(0, (s.queryMax || 0) - this.qUsed(i)), 0);
+    }
+    if (!s.online && s.assist) pub.assist = { on: !!s.assistOn };
     if (s.online) {
       pub.online = true; pub.local = !!s.local; pub.deadline = s.deadline; pub.hostId = s.hostPid; pub.watchers = (s.spect || []).filter((i) => s.players[i]).map((i) => s.players[i].name);
     }
@@ -505,15 +524,18 @@ export class Room extends DurableObject {
     const s = this.s, maf = this.aliveIds().filter((i) => isM(s.roles[i]));
     if (this.fakes().length < Math.min(s.fakeNeed || 1, maf.length)) return false;
     // النصاب الأخير ما يتثبت إلا لما كل المافيا يختارون (أو القاضي / خلص الوقت)، عشان أول واحد يدوس ما يقرر بروحه
-    if (s.fakeCop && !s.night.fakeByJudge && !maf.every((i) => (s.night.fake || {})[i])) return false;
+    if (s.fakeCop && !s.night.fakeByJudge && !maf.every((i) => (s.night.fake || {})[i]) && !this.fakeMajority()) return false;
     return true;
   }
-  // المرشحين للنصاب: المافيا الأحياء اللي ما تعيّنوا، وبدون اللي رفض (إلا إذا ما بقى غيره)
+  // أغلبية المافيا الأحياء اختاروا نفس الواحد (مثلاً ٢ من ٣): يطلع له إن ربعه اختاروه، بدون ما ننطر الثالث
+  fakeMajority() {
+    const s = this.s, maf = this.aliveIds().filter((i) => isM(s.roles[i])), f = s.night.fake || {};
+    return !!s.fakeCop && maf.filter((i) => f[i] === s.fakeCop).length * 2 > maf.length;
+  }
+  // المرشحين للنصاب: المافيا الأحياء اللي ما تعيّنوا (واللي رفض عادي يختارونه مرة ثانية)
   fakeCands() {
-    const s = this.s, no = s.night.fakeNo || [];
-    const c = this.aliveIds().filter((i) => isM(s.roles[i]) && !(s.fakesDone || []).includes(i));
-    const ok = c.filter((i) => !no.includes(i));
-    return ok.length ? ok : c;
+    const s = this.s;
+    return this.aliveIds().filter((i) => isM(s.roles[i]) && !(s.fakesDone || []).includes(i));
   }
   // كل المافيا الأحياء أكدوا إنهم عرفوا منو النصاب (عشان الصفحة ما تروح قبل لا يدرون)
   fakeKey() { return this.fakes().join(","); }
@@ -528,6 +550,8 @@ export class Room extends DurableObject {
   aliveIds() { return this.s.order.filter((i) => this.s.alive[i]); }
   /* ---------- الإعدادات المتقدمة ---------- */
   adv() { return !!this.s.advOn; }
+  // القاضي الآلي شغال: الأون لاين، أو غرفة القاضي وهو مشغل «القاضي المساعد»
+  au() { const s = this.s; return !!(s && (s.online || (s.assist && s.assistOn))); }
   // القاضي الآلي: بعد الليلة الأولى الكل يختار بنفس الدقيقة (المافيا والدكتور والشريف)
   // الأون لاين والقاضي الآلي: الليلة الأولى بعد خطوة وحدة (الشريف يفتش والمافيا يختارون النصاب بنفس الدقيقة)
   // كل الأوضاع: كل ليلة خطوة وحدة، الكل يختار بنفس الوقت (الليلة الأولى: الشريف يفتش والمافيا يختارون النصاب)
@@ -617,8 +641,8 @@ export class Room extends DurableObject {
     s.votes[v] = t;
     s.voteTurn++;
     this.curVoter();
-    if (s.online) { if (this.curVoter()) this.setDl(ON.vote); else s.deadline = Date.now() + 1500; }
-    s.announce = this.curVoter() ? `دور ${this.nm(this.curVoter())} يصوّت.` : s.online ? "الكل صوّت، النتيجة طالعة." : "الكل صوّت. القاضي بيطلّع النتيجة.";
+    if (this.au()) { if (this.curVoter()) this.setDl(ON.vote); else s.deadline = Date.now() + 1500; }
+    s.announce = this.curVoter() ? `دور ${this.nm(this.curVoter())} يصوّت.` : this.au() ? "الكل صوّت، النتيجة طالعة." : "الكل صوّت. القاضي بيطلّع النتيجة.";
   }
   log(t) { this.s.log.push(t); if (this.s.log.length > 120) this.s.log.shift(); }
   ev(type, extra = {}) { this.s.event = { id: sid(), at: Date.now(), type, ...extra }; }
@@ -659,7 +683,7 @@ export class Room extends DurableObject {
           const cops = Math.max(1, Math.min(MAX_PLAYERS, parseInt(m.cops, 10) || 1));
           const docs = Math.max(1, Math.min(MAX_PLAYERS, parseInt(m.docs, 10) || 1));
           const cap = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, parseInt(m.cap, 10) || MAX_PLAYERS));
-          s.settings = { mode, mafia, talk, cops, docs, cap, adv: !!(+m.adv), grave: !!(+m.grave) };
+          s.settings = { mode, mafia, talk, cops, docs, cap, adv: !!(+m.adv), grave: !!(+m.grave), assist: !s.online && !!(+m.assist) };
         }
         break;
       case "start": return this.paidStart();
@@ -675,15 +699,25 @@ export class Room extends DurableObject {
           for (let i = o.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [o[i], o[j]] = [o[j], o[i]]; }
           s.votes = {}; s.voteOrder = o; s.voteTurn = 0; s.phase = "vote"; s.timer = null;
           s.announce = `التصويت بالدور. أول واحد: ${this.nm(o[0])}.`;
+          if (this.au()) this.setDl(ON.vote);
         }
         break;
       case "closeVote": if (s.phase === "vote" && !this.curVoter()) this.closeVote(); break; // لازم الكل يصوّت
       case "voteFor": if (s.phase === "vote") this.castVote(this.curVoter(), id); break; // القاضي يصوّت بدال اللي تلفونه فيه مشكلة
       case "talk":
-        if (s.phase === "day" && s.alive[id] && !s.sniperPending) { s.timer = { pid: id, name: this.nm(id), endsAt: Date.now() + this.talkSec() * 1000, dur: this.talkSec(), id: sid() }; (s.talked = s.talked || {})[id] = true; s.announce = ""; }
+        if (s.phase === "day" && s.alive[id] && !s.sniperPending) { s.timer = { pid: id, name: this.nm(id), endsAt: Date.now() + this.talkSec() * 1000, dur: this.talkSec(), id: sid() }; (s.talked = s.talked || {})[id] = true; s.announce = ""; if (this.au()) { s.talkQ = (s.talkQ || []).filter((x) => x !== id); s.deadline = s.timer.endsAt; } }
         break;
-      case "stopT": s.timer = null; break;
-      case "restartT": if (s.timer && s.phase === "day") s.timer = { ...s.timer, endsAt: Date.now() + (s.timer.dur || this.talkSec()) * 1000, id: sid() }; break;
+      case "stopT": s.timer = null; if (this.au() && s.phase === "day") s.deadline = Date.now() + 1500; break;
+      case "restartT": if (s.timer && s.phase === "day") { s.timer = { ...s.timer, endsAt: Date.now() + (s.timer.dur || this.talkSec()) * 1000, id: sid() }; if (this.au()) s.deadline = s.timer.endsAt; } break;
+      case "assist": // القاضي يوقف القاضي الآلي ويمسك اللعبة، أو يرجّعه يكمل من مكانه
+        if (!s.online && s.assist && s.phase !== "lobby" && s.phase !== "over") {
+          const on = !!(+m.v);
+          if (on === !!s.assistOn) break;
+          s.assistOn = on;
+          if (!on) { if (s.phase !== "night0") s.deadline = null; this.log("القاضي وقف القاضي الآلي"); }
+          else { this.resumeAuto(); this.log("القاضي رجّع القاضي الآلي"); }
+        }
+        break;
       case "closeFx": // القاضي يسكر صورة النتيجة عند الكل
         if (s.event) { s.event.closed = true; if (s.event.after) s.event.after.closed = true; }
         break;
@@ -718,7 +752,7 @@ export class Room extends DurableObject {
         for (const id of s.spect || []) if (s.players[id] && !s.lobby.includes(id)) { if (s.lobby.length < this.capFor()) s.lobby.push(id); else { this.dropFull(id); delete s.players[id]; } }
         s.spect = [];
         for (const id of Object.keys(s.players)) if (s.players[id].kicked) { s.lobby = s.lobby.filter((x) => x !== id); delete s.players[id]; }
-        Object.assign(s, { phase: "lobby", step: null, round: 0, timer: null, sniperPending: null, winner: null, announce: "", event: null, order: [], alive: {}, roles: {}, fakeCop: null, fakesDone: [], notes: {}, votes: {}, voteOrder: [], voteTurn: 0, night: blankNight(), advOn: false, dpts: {}, suspect: null, deadline: null, talkQ: [], chats: { mafia: [], grave: [], town: [] }, offSince: {} });
+        Object.assign(s, { idleDl: null, phase: "lobby", step: null, round: 0, timer: null, sniperPending: null, winner: null, announce: "", event: null, order: [], alive: {}, roles: {}, fakeCop: null, fakesDone: [], notes: {}, votes: {}, voteOrder: [], voteTurn: 0, night: blankNight(), advOn: false, dpts: {}, suspect: null, deadline: null, talkQ: [], chats: { mafia: [], grave: [], town: [] }, offSince: {} });
         break;
     }
   }
@@ -780,8 +814,12 @@ export class Room extends DurableObject {
       announce: "كل واحد يقلب كرته ويشوف دوره.",
     });
     s.ready = {};
+    // القاضي المساعد: القاضي الآلي يمشي اللعبة، والقاضي يقدر يوقفه ويمسكها بيده
+    s.assist = !s.online && !!this.sets().assist; s.assistOn = s.assist;
     this.ev("deal");
-    if (s.online) { s.chats = { mafia: [], grave: [], town: [] }; s.offSince = {}; s.talkQ = []; this.setDl(ON.deal); }
+    if (s.online) { s.chats = { mafia: [], grave: [], town: [] }; s.offSince = {}; }
+    s.talkQ = [];
+    if (this.au()) this.setDl(ON.deal);
     this.log(`بدت اللعبة: ${n} لاعبين، ${m} مافيا${c > 1 ? `، ${c} شرطة` : ""}${d > 1 ? `، ${d} دكاترة` : ""}`);
   }
 
@@ -791,38 +829,54 @@ export class Room extends DurableObject {
     if (!force && !this.stepDone()) return;
     const steps = this.stepsFor(s.phase);
     const i = steps.indexOf(s.step);
-    if (i < steps.length - 1) { s.step = steps[i + 1]; if (s.online) this.setDl(ON[s.step]); return; }
+    if (i < steps.length - 1) { s.step = steps[i + 1]; if (this.au()) this.setDl(ON[s.step]); return; }
+    // غرفة القاضي (الليل بدون وقت ثابت): القاضي دز للصبح وفيه ناس ما اختاروا «تشك بمنو؟» ← يبدا عد ١٥ ثانية لهم
+    if (s.phase === "night" && !this.au() && !s.idleGo && this.idleList().length) { if (!s.idleDl) s.idleDl = Date.now() + IDLE_SEC * 1000 * this.spd(); return; }
+    s.idleDl = null;
+    const lazy = this.idleKick();
     this.scoreNight();
     if (s.phase === "night0") {
       // نخبر المافيا إذا القاضي عيّن النصاب عنهم
       for (const f of this.judgeFakes()) for (const mm of this.aliveIds().filter((i) => isM(s.roles[i])))
-        this.note(mm, `${s.online || s.night.fakeAuto ? "خلص الوقت واللعبة اختارت عنكم" : "القاضي اختار عنكم"}: ${mm === f ? "أنت صرت النصاب" : `صار ${this.nm(f)} النصاب`}`);
+        this.note(mm, `${this.au() || s.night.fakeAuto ? "خلص الوقت واللعبة اختارت عنكم" : "القاضي اختار عنكم"}: ${mm === f ? "أنت صرت النصاب" : `صار ${this.nm(f)} النصاب`}`);
       if (this.adv()) this.suspectMap();
-      Object.assign(s, { phase: "day", step: null, round: 1, canVote: false, talked: {}, announce: "الصبح. الشرطة طالعين للكل بتلفوناتهم.", deadline: null });
+      Object.assign(s, { phase: "day", step: null, round: 1, canVote: false, talked: {}, announce: "الصبح. الشرطة طالعين للكل بتلفوناتهم." + this.idleTxt(lazy), deadline: null });
+      if (lazy.length && s.suspect) s.suspect = this.filterSuspect(s.suspect);
       this.ev("dawn");
-      if (s.online) this.dayStart();
+      if (lazy.length) this.checkWin();
+      if (this.au() && s.phase === "day") this.dayStart();
       return;
     }
     if (this.adv()) this.suspectMap();
-    this.resolveMorning();
+    this.resolveMorning(lazy);
     if (s.suspect) s.suspect = this.filterSuspect(s.suspect);
   }
+  // اللي للحين ما اختاروا «تشك بمنو؟» (الأحياء بس)
+  idleList() { const s = this.s, g = s.night.guess || {}; return this.adv() ? this.aliveIds().filter((i) => !g[i]) : []; }
+  // نهاية الليل: اللي ما اختار ينطرد ويروح للمقبرة. القناص إذا انطرد ما يسحب أحد (دوره ينلغي)
+  idleKick() {
+    const s = this.s, out = this.idleList();
+    for (const id of out) { s.alive[id] = false; this.log(`${this.nm(id)} انطرد لأنه ما اختار «تشك بمنو؟» ← ${ROLE_N[s.roles[id]]}`); this.notice(`${this.nm(id)} انطرد لأنه مو ملتزم باللعبة`); }
+    return out;
+  }
+  idleTxt(ids) { return ids.length ? ` ${ids.map((i) => this.nm(i)).join(" و")} ${ids.length > 1 ? "انطردوا لأنهم مو ملتزمين" : "انطرد لأنه مو ملتزم"} باللعبة.` : ""; }
 
   goNight() {
     const s = this.s;
     if (s.sniperPending) return;
     if (!(s.phase === "result" || (s.phase === "day" && !s.canVote))) return;
-    Object.assign(s, { phase: "night", step: this.stepsFor("night")[0], suspect: null, timer: null, talkQ: [], votes: {}, voteOrder: [], voteTurn: 0, night: blankNight(), announce: "الليل بدا. كل واحد يتابع تلفونه." });
+    Object.assign(s, { idleDl: null, phase: "night", step: this.stepsFor("night")[0], suspect: null, timer: null, talkQ: [], votes: {}, voteOrder: [], voteTurn: 0, night: blankNight(), announce: "الليل بدا. كل واحد يتابع تلفونه." });
     this.ev("dusk");
-    if (s.online) this.setDl(ON[s.step]);
+    if (this.au()) this.setDl(ON[s.step]);
   }
 
   eliminate(id, why) { this.s.alive[id] = false; this.log(`${this.nm(id)} طلع (${why}) ← ${ROLE_N[this.s.roles[id]]}`); }
 
-  resolveMorning() {
-    const s = this.s, k = s.night.kill, saved = Object.values(this.smap());
-    let msg;
-    if (!k) { msg = "المافيا ما عرفوا يغتالون أحد الليلة."; this.ev("nokill"); }
+  resolveMorning(lazy = []) {
+    const s = this.s, saved = Object.values(this.smap());
+    let k = s.night.kill, msg;
+    if (k && lazy.includes(k)) { k = null; msg = ""; } // اللي اختاروه المافيا انطرد قبل: ما فيه اغتيال
+    else if (!k) { msg = "المافيا ما عرفوا يغتالون أحد الليلة."; this.ev("nokill"); }
     else if (saved.includes(k)) { msg = "اغتيال شامط، الدكتور موجووووود 🔥"; this.log(`الدكتور لحّق على ${this.nm(k)}`); this.ev("saved"); }
     else {
       this.eliminate(k, "اغتيال");
@@ -831,9 +885,9 @@ export class Room extends DurableObject {
       if (sniper) { msg = ""; s.sniperPending = k; this.snipeStart(); } // القناص: الكل قرأ الخبر بالمشهد، وبعده شاشة السكوب عند الكل
       this.ev("kill", { who: this.nm(k), sniper });
     }
-    Object.assign(s, { phase: "day", step: null, round: s.round + 1, canVote: true, talked: {}, announce: msg, timer: null });
+    Object.assign(s, { phase: "day", step: null, round: s.round + 1, canVote: true, talked: {}, announce: ((msg || "") + this.idleTxt(lazy)).trim(), timer: null });
     if (!s.sniperPending) this.checkWin();
-    if (s.online && s.phase === "day") this.dayStart();
+    if (this.au() && s.phase === "day") this.dayStart();
   }
 
   closeVote() {
@@ -856,7 +910,7 @@ export class Room extends DurableObject {
     s.announce = msg;
     s.phase = "result";
     if (!s.sniperPending) this.checkWin();
-    if (s.online && s.phase === "result") this.setDl(s.sniperPending ? ON.sniper : ON.result);
+    if (this.au() && s.phase === "result") this.setDl(s.sniperPending ? ON.sniper : ON.result);
   }
 
   // عداد القناص (كل الأوضاع): دقيقة، بعدها يسأله «تحتاج وقت؟»، وإذا ما رد بخمس ثواني تروح عليه
@@ -871,20 +925,20 @@ export class Room extends DurableObject {
     s.announce = `القناص ${this.nm(s.sniperPending)} ما سحب أحد.`;
     s.sniperPending = null; s.snipeDl = null; s.snipeAsk = null;
     this.checkWin();
-    if (s.online && s.phase === "day" && !s.timer) this.setDl(ON.pre);
-    if (s.online && s.phase === "result") this.setDl(ON.result);
+    if (this.au() && s.phase === "day" && !s.timer) this.setDl(ON.pre);
+    if (this.au() && s.phase === "result") this.setDl(ON.result);
   }
   resolveSnipe(sn, t) {
     const s = this.s;
     s.snipeDl = null; s.snipeAsk = null;
     this.eliminate(t, "سحبه القناص");
-    this.note(sn, `سحبت ${this.nm(t)} وياك، دوره: ${ROLE_N[s.roles[t]]}${this.isFake(t) ? " (النصاب)" : ""}`);
+    this.note(sn, `سحبت ${this.nm(t)} وياك.`); // دوره ما يبين لأحد (إلا القاضي)
     s.sniperPending = null;
     s.announce = `القناص ${this.nm(sn)} سحب ${this.nm(t)} وياه.`;
     this.ev("snipe", { who: this.nm(t) });
     this.checkWin();
-    if (s.online && s.phase === "day" && !s.timer) this.setDl(ON.pre);
-    if (s.online && s.phase === "result") this.setDl(ON.result);
+    if (this.au() && s.phase === "day" && !s.timer) this.setDl(ON.pre);
+    if (this.au() && s.phase === "result") this.setDl(ON.result);
   }
 
   // أفضل لاعبين من الشعب: الأكثر تصويت صح على المافيا، وإذا تعادلوا الأقل غلط
@@ -1078,12 +1132,34 @@ export class Room extends DurableObject {
     if (s.phase === "vote" && !this.curVoter() && s.deadline > Date.now() + 1500) s.deadline = Date.now() + 1500;
     if (s.phase === "result" && s.sniperPending === null && s.event && s.event.type === "snipe") { /* handled in resolveSnipe */ }
   }
+  // القاضي المساعد رجع يشتغل: يكمل من نفس المكان
+  resumeAuto() {
+    const s = this.s;
+    switch (s.phase) {
+      case "deal": this.setDl(ON.deal); break;
+      case "night0": if (!s.deadline) this.setDl(ON.night0); break;
+      case "night": this.setDl(ON.all); break;
+      case "day":
+        if (s.timer && s.timer.endsAt > Date.now()) { s.deadline = s.timer.endsAt; s.talkQ = this.talkOrder(); }
+        else { const a = s.announce; this.dayStart(); s.announce = a; }
+        break;
+      case "vote": this.setDl(ON.vote); break;
+      case "result": this.setDl(s.sniperPending ? ON.sniper : ON.result); break;
+    }
+  }
+  // دور الكلام: الشرطة أول (عشوائي)، وبعدين الباقين عشوائي. اللي سولف أو يسولف الحين ما ينعاد
+  talkOrder() {
+    const s = this.s, t = s.talked || {}, al = this.aliveIds().filter((i) => !t[i] && !(s.timer && s.timer.pid === i));
+    const sh = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const cops = sh(al.filter((i) => s.roles[i] === "cop" || this.isFake(i)));
+    return [...cops, ...sh(al.filter((i) => !cops.includes(i)))];
+  }
   dayStart() {
     const s = this.s, al = this.aliveIds();
     const sh = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const cops = sh(al.filter((i) => s.roles[i] === "cop" || this.isFake(i)));
-    s.talkQ = [...cops, ...sh(al.filter((i) => !cops.includes(i)))];
     s.timer = null;
+    s.talkQ = this.talkOrder();
+    const cops = s.talkQ.filter((i) => s.roles[i] === "cop" || this.isFake(i));
     if (cops.length) s.announce = `${s.announce ? s.announce + " " : ""}الشرطة يتكلمون أول: ${cops.map((i) => this.nm(i)).join("، ")}.`;
     this.setDl(s.sniperPending ? ON.sniper : ON.pre);
   }
@@ -1096,7 +1172,7 @@ export class Room extends DurableObject {
   }
   tick() {
     const s = this.s;
-    if (!s.online && s.phase !== "night0") return; // بغرفة القاضي: بس الليلة الأولى لها وقت ثابت
+    if (!this.au() && s.phase !== "night0") return; // بغرفة القاضي (بدون المساعد): بس الليلة الأولى لها وقت ثابت
     switch (s.phase) {
       case "deal":
         { const st0 = this.stepsFor("night0")[0]; Object.assign(s, { phase: "night0", step: st0, announce: "الليلة الأولى بدت." }); this.ev("dusk"); this.setDl(ON.night0); } return;
@@ -1192,7 +1268,7 @@ export class Room extends DurableObject {
           if (r.winner) { s.fakeCop = r.winner; n.fakeByJudge = false; }
           else if (!(n.fakeByJudge && r.tied.includes(s.fakeCop))) { s.fakeCop = null; n.fakeByJudge = false; }
           // أكثر من نصاب: إذا الكل اختار وفيه فايز، يتثبت وينتقلون للنصاب اللي بعده
-          if (s.fakeCop && this.aliveIds().filter((i) => isM(s.roles[i])).every((i) => n.fake[i])) this.lockFake();
+          if (s.fakeCop && (this.aliveIds().filter((i) => isM(s.roles[i])).every((i) => n.fake[i]) || this.fakeMajority())) this.lockFake();
         }
         break;
       case "fakeno": // اللي طلع عليه النصاب رفض: يرجع الاختيار بين المافيا من جديد (بدونه)
@@ -1221,9 +1297,10 @@ export class Room extends DurableObject {
         if (!canGuessRole(role, s.phase)) break;
         if (this.adv() && alive && (t === "none" || (tA && t !== pid)) && ((s.phase === "night" && s.step === "all") || (s.phase === "night0" && this.isStep("police")))) (n.guess = n.guess || {})[pid] = t;
         else if (!this.adv() && s.online && alive && (t === "none" || (tA && t !== pid)) && (s.phase === "night" || s.phase === "night0")) (n.guess = n.guess || {})[pid] = t;
+        if (s.idleDl && !this.idleList().length) s.idleDl = Date.now(); // الكل اختار خلال العد: الصبح على طول
         break;
       case "done": // اللي يتكلم خلص قبل وقته
-        if (s.online && s.phase === "day" && s.timer && s.timer.pid === pid) { s.timer = null; s.deadline = Date.now(); }
+        if (this.au() && s.phase === "day" && s.timer && s.timer.pid === pid) { s.timer = null; s.deadline = Date.now(); }
         break;
       case "fguess": // الليلة الأولى: منو تتوقع النصاب
         if (this.adv() && alive && (t === "none" || (tA && t !== pid)) && !isM(role) && role !== "cop" && s.phase === "night0" && this.isStep("mafia")) (n.fguess = n.fguess || {})[pid] = t;
@@ -1242,7 +1319,7 @@ export class Room extends DurableObject {
 }
 
 // التخمين بالليل («منو تشك إنه مافيا؟»): الكل، بس بعد ما يخلص دوره.
-function canGuessRole(r, phase) { return !!r && r !== "cop" && (r !== "doctor" || phase === "night0"); } // كل واحد خيار واحد: الشريف يفتش بس، والدكتور يفزع بس (بالليلة الأولى ما عنده فزعة فيخمن). المافيا يغتالون ويخمنون
+function canGuessRole(r, phase) { return !!r; } // كل واحد خيار واحد: الشريف يفتش بس، والدكتور يفزع بس (بالليلة الأولى ما عنده فزعة فيخمن). المافيا يغتالون ويخمنون
 
 // عدد الأصوات بالكويتي: صوت، صوتين، ٣ أصوات… ١١ صوت
 function votesTxt(n) { return n === 1 ? "صوت واحد" : n === 2 ? "صوتين" : n >= 3 && n <= 10 ? `${n} أصوات` : `${n} صوت`; }

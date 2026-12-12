@@ -1048,6 +1048,123 @@ body:not(.reception-mode) .panel.scopewait{text-align:center;color:#f6eaea;backg
 @keyframes snLock{0%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes snX{to{transform:rotate(-14deg) scaleX(1)}}
 @keyframes snFlash{0%{opacity:.95}100%{opacity:0}}
+/* ===== تحديث ديسمبر: عدد المافيا والتفتيشات، دور الكلام، شكوك الشعب، القاضي المساعد ===== */
+.gstats{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gs{display:inline-flex;align-items:center;gap:5px;font-size:.92rem;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 80%,transparent);white-space:nowrap}
+.gs b{font-size:1.15rem;font-weight:800;color:inherit}
+.gs.m{border-color:color-mix(in srgb,var(--blood) 55%,transparent)}.gs.q{border-color:color-mix(in srgb,var(--town) 55%,transparent)}
+.qconfirm.big p{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:1.05rem}
+.qconfirm.big p b{font-family:var(--display);font-size:clamp(2rem,10vw,2.8rem);line-height:1.15;font-weight:800}
+.qconfirm.big p span:last-child{font-size:1.4rem;font-weight:700}
+.idlecd{display:none;align-items:center;gap:12px;margin:0 0 12px;padding:12px 16px;border-radius:16px;border:1px solid var(--blood);background:color-mix(in srgb,var(--blood) 18%,transparent);animation:rise .25s ease both}
+.idlecd.show{display:flex}.idlecd b{font-family:var(--display);font-size:2rem;min-width:2ch;text-align:center;color:var(--blood)}.idlecd span{font-weight:700;line-height:1.5}
+.tq{display:flex;flex-direction:column;gap:8px}
+.tq-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tq .lab{font-size:.85rem;color:var(--muted)}
+.tq-next{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-size:1.35rem;font-weight:800}
+.tq-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tq-i{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:99px;border:1px solid var(--line);font-size:.95rem}
+.tq-i i{font-style:normal;display:grid;place-items:center;min-width:22px;height:22px;border-radius:99px;font-size:.78rem;font-weight:800;background:color-mix(in srgb,var(--brass) 30%,transparent)}
+.tq-i.me{font-weight:800;border-color:var(--brass)}
+body .panel.susp-card{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;text-align:start;cursor:pointer;font:inherit;color:inherit}
+.susp-card .sc-ic{font-size:1.6rem}.susp-card .sc-t{display:flex;flex-direction:column;flex:1}.susp-card .sc-t b{font-size:1.1rem}
+.susp-head{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.susp-head h3{margin:0}
+.susp-card .chev,.susp-head .chev{transition:transform .25s ease}.susp-head .chev.up{transform:rotate(180deg)}
+.assistbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.assistbar .ab-t{display:flex;flex-direction:column;gap:2px}
+.assistbar.on{border-color:color-mix(in srgb,var(--town) 55%,transparent)}
+.assist-set{align-items:flex-start}.assist-set>span{display:flex;flex-direction:column;gap:4px}.assist-set small{font-size:.8rem;line-height:1.5}
+/* ===== شكل أهدى: شريط فوق بسطر واحد، خط أوضح، عداد كلام صغير ===== */
+body:not(.reception-mode) .top.bar1{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:10px 12px}
+.bar1 .b-who{display:flex;flex-direction:column;min-width:0;flex:1}
+.bar1 .b-who b{font-size:1.15rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar1 .b-ph{font-size:.9rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar1 .gstats{margin:0;flex:none;gap:6px}
+.bar1 .gs{font-size:.88rem;padding:5px 10px;gap:4px;background:none}
+.bar1 .gs b{font-size:1.1rem}
+.bar1 .code{flex:none}
+.menu-btn{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);display:grid;place-content:center;gap:4px;cursor:pointer;padding:0}
+.menu-btn i{display:block;width:18px;height:2px;border-radius:2px;background:var(--fg);transition:transform .2s ease,opacity .2s ease}
+.menu-btn.on i:nth-child(1){transform:translateY(6px) rotate(45deg)}.menu-btn.on i:nth-child(2){opacity:0}.menu-btn.on i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.tmenu{position:absolute;top:calc(100% + 6px);left:10px;z-index:30;min-width:200px;display:flex;flex-direction:column;padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--panel);box-shadow:0 12px 30px rgb(0 0 0 / .25);animation:rise .18s ease both}
+.tmenu button{font:inherit;font-weight:700;font-size:1rem;text-align:start;background:none;border:0;color:var(--fg);padding:12px 14px;border-radius:10px;cursor:pointer}
+.tmenu button:hover{background:var(--panel2)}.tmenu .out{color:var(--blood)}
+/* خط أوضح */
+.pick{font-size:1.1rem;font-weight:600}
+.btn{font-size:1.05rem}
+.panel h2{font-size:1.45rem}
+.muted.small{font-size:.92rem}
+/* عداد الكلام: شريط صغير بدال الدائرة الكبيرة */
+body:not(.reception-mode) .timer{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;gap:0 12px;padding:12px 16px 16px;text-align:start;overflow:hidden;animation:none}
+.timer[hidden]{display:none!important}
+.timer .spav{display:none}
+.timer .lab{grid-column:1;grid-row:1;font-size:.85rem}
+.timer .who{grid-column:1;grid-row:2;font-family:var(--display);font-size:1.6rem;line-height:1.2}
+.timer .ring{grid-column:2;grid-row:1/3;width:auto;height:auto;position:static}
+.timer .ring svg{display:none}
+.timer .ring .t{position:static;inset:auto;transform:none;font-size:2.2rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.timer::after{content:"";position:absolute;bottom:0;right:0;height:5px;width:calc(var(--p,1) * 100%);background:var(--brass);border-radius:0 0 0 4px;transition:width .25s linear}
+.timer.hot::after,.timer.end::after{background:var(--blood)}
+.timer .over{grid-column:1/-1;font-size:1.2rem!important}
+.timer.end{animation:none}
+/* ===== شاشة وحدة بدون نزول: أسامي ٣ بالسطر، قائمة اللاعبين مسكّرة، جدول الأصوات ===== */
+body .grid:has(> .pick.hasav){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body .grid .pick.hasav{flex-direction:row;justify-content:center;align-items:center;gap:6px;padding:12px 4px;font-size:1rem;text-align:center}
+body .grid .pick.hasav .pav{width:24px;height:24px;font-size:.8rem}
+.pick.none{grid-column:1/-1;padding:10px}
+.vtab .vt-h{display:flex;flex-direction:column;gap:8px}
+.vtab h3{margin:0}
+.vt-rank{display:flex;flex-wrap:wrap;gap:6px}
+.vt-rank span{padding:2px 12px;line-height:1.6;min-height:0;height:auto;display:inline-flex;align-items:center;gap:6px;border-radius:99px;border:1px solid var(--line);font-weight:700}
+.vt-rank span.top{border-color:var(--blood);color:var(--blood)}
+.vt-rank b{font-size:1.05rem}
+.vt-rows{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.vt-r{display:flex;align-items:center;gap:6px;font-size:.98rem;padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);min-width:0}
+.vt-r .a{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vt-r .ar{color:var(--muted)}
+.vt-r .b{font-weight:800;color:var(--blood);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vt-r .b.none{color:var(--muted);font-weight:500}
+.vt-r.new{animation:rise .3s ease both}
+.panel.turn{padding:14px 16px}
+.panel.turn .who{font-size:1.9rem}
+.panel.turn .queue,.panel.turn .muted.small{display:none}
+.panel.turn .who{font-size:1.6rem}
+/* ===== انتظار الليل، زر التأكيد تحت، شاشة الفوز، القاضي بالآيباد ===== */
+.calmwait{padding:40px 16px;text-align:center}.calmwait h2{font-size:2rem;margin:0}
+.qconfirm{position:sticky;bottom:12px;z-index:6;background:var(--panel);box-shadow:0 -6px 24px rgb(0 0 0 / .18)}
+.rtab h3{margin:0 0 8px}
+.rt-rows{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.rt-r{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;font-size:.98rem;background:color-mix(in srgb,var(--town) 10%,transparent)}
+.rt-r.m{background:color-mix(in srgb,var(--blood) 14%,transparent)}
+.rt-r .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rt-r .r{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.rt-r.m .r{color:var(--blood);font-weight:700}.rt-r.out .n{opacity:.6}.rt-r.me{outline:2px solid var(--brass)}
+.winhero{padding:18px 16px}.winhero .wh-pics{max-height:110px;overflow:hidden}
+.winhero h1{font-size:2rem;margin:4px 0}
+@media (min-width:900px){body.judge-view .jside{position:sticky;top:12px;align-self:start}}
+/* ===== صفحة الانتظار: أسامي مرتبة وزر جاهز ثابت تحت ===== */
+.lobby-top{margin-bottom:110px}
+.lt-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}.lt-h h2{margin:0}
+.lobby-top .seats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lobby-top .seat{padding:10px 4px 8px}
+.ready-dock{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg,#111) 65%,transparent)}
+.ready-dock .ready-btn{width:min(520px,100%);font-size:1.25rem;padding:16px}
+/* ===== مسرح الجريمة: صورة الديوانية ===== */
+#fx.fx-kill.crime{background:#05060a}
+.fx-kill.crime .crime-bg{position:absolute;inset:0;background:url(/mafia/art/crime.webp) center/cover no-repeat;animation:crimeIn 1.2s ease both,crimeZoom 14s ease-out both}
+.fx-kill.crime .crime-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 22% at 50% 42%,rgb(0 0 0 / .5),transparent 75%),linear-gradient(rgb(0 0 0 / .15),rgb(0 0 0 / .35))}
+.fx-kill.crime::before{z-index:3}
+.fx-kill.crime .crime-txt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:-14vh;text-align:center}
+.fx-kill.crime .big{text-shadow:0 4px 24px #000,0 0 2px #000}
+.fx-kill.crime .cname{font-size:1.5rem;font-weight:800}
+@keyframes crimeIn{from{opacity:0;filter:brightness(2.2)}}
+@keyframes crimeZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+/* ===== مشهد الطرد بالتصويت: صورة الديوانية والباب مفتوح ===== */
+#fx.fx-out.voteout{background:#05060a}
+.fx-out.voteout .crime-bg{position:absolute;inset:0;background:url(/mafia/art/voteout.webp) center/cover no-repeat;animation:crimeIn 1.2s ease both,crimeZoom 14s ease-out both}
+.fx-out.voteout .crime-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 22% at 50% 42%,rgb(0 0 0 / .5),transparent 75%),linear-gradient(rgb(0 0 0 / .1),rgb(0 0 0 / .3))}
+.fx-out.voteout .crime-txt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:-14vh;text-align:center}
+.fx-out.voteout .big{text-shadow:0 4px 24px #000,0 0 2px #000;animation:slam .5s .45s cubic-bezier(.2,1.6,.4,1) both}
+.fx-out.voteout .cname{font-size:1.5rem;font-weight:800;text-shadow:0 2px 12px #000;animation:fxin .4s .9s both}
+.fx-out.voteout .vcount{text-shadow:0 2px 12px #000}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ديوان المدلل">
@@ -1132,7 +1249,7 @@ const ROLE={
   mafia:{n:"مافيا",team:"m",d:"أنت من المافيا. تعرف ربعك، وكل ليلة تختارون منو تغتالون والأغلبية تفوز. وإذا تعادلتوا القاضي يختار من اختياراتكم."},
   cop:{n:"الشريف 👮",team:"t",d:"أنت من الشعب. كل ليلة تفتش عن شخص ويطلع لك: مافيا ولا شعب."},
   doctor:{n:"الدكتور",team:"t",d:"أنت من الشعب. كل ليلة تفزع لواحد من الاغتيال، حتى نفسك، وتقدر تكرر نفس الشخص."},
-  sniper:{n:"القناص",team:"t",d:"أنت من الشعب. إذا طلعت بالتصويت أو اغتالوك، تسحب واحد وياك وتعرف دوره أنت والقاضي بس."},
+  sniper:{n:"القناص",team:"t",d:"أنت من الشعب. إذا طلعت بالتصويت أو اغتالوك، تسحب واحد وياك وتطلعون ثنينكم، ودوره ما يبين لأحد."},
   citizen:{n:"فداوي",team:"t",d:"أنت من الشعب. ما عندك قدرة، سلاحك كلامك وتصويتك."}
 };
 const isM=r=>r==="mafia";
@@ -1154,6 +1271,7 @@ const ICON={
 const portrait=(r,vb="full",cls="",v="")=>ROLE[r]?`<span class="ch ch-${r} pv-${vb} ${cls}" aria-hidden="true"><img src="/mafia/chars/${r}.webp${v?`?g=${encodeURIComponent(v)}`:""}" alt="" draggable="false" decoding="async" data-role="${r}"></span>`:"";
 // صور كل الأدوار تنحمل مسبقاً عند القاضي بس (يشوف أدوار الكل). اللاعب ينزل صورة دوره بس
 function charWarm(){if(window.__charKeep)return;window.__charKeep=["mafia","cop","doctor","sniper","citizen"].map(r=>{const i=new Image();i.decoding="async";i.src=`/mafia/chars/${r}.webp`;if(i.decode)i.decode().catch(()=>{});return i})}
+(function(){try{for(const u of ["/mafia/art/crime.webp","/mafia/art/voteout.webp"]){const i=new Image();i.src=u}}catch{}})(); // صورة مسرح الجريمة تنحمل من البداية
 /* صورة لاعب ما ينعرف دوره: ظل بلون مقعده وأول حرف من اسمه */
 function anon(name){const c=seatColor(name),l=esc([...(name||"")][0]||"؟");
   return`<svg class="anon" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#201915"/><circle cx="60" cy="120" r="70" fill="${c}" opacity=".12"/><path d="M14 124c2-34 22-48 46-48s44 14 46 48z" fill="${c}" opacity=".8"/><circle cx="60" cy="46" r="25" fill="${c}"/><text x="60" y="56" text-anchor="middle" font-family="Readex Pro,sans-serif" font-weight="700" font-size="30" fill="#1d1408">${l}</text></svg>`}
@@ -1182,7 +1300,7 @@ let sess=lsGet("mafia.sess"); // {code, token, judge}
 if(sess&&(typeof sess!=="object"||!/^\d{4}$/.test(String(sess.code)))){sess=null;lsSet("mafia.sess",null)} // جلسة خربانة: نبدأ من جديد
 let doorSeen=false,doorState="";const SAY={wrong:"غلط! منو أنت؟",reading:"خلني أشوف…",welcome:"حياك",open:"حياك"};const nap=ms=>new Promise(r=>setTimeout(r,ms));
 let demoOpen=false,view="home", st=null, ws=null, offset=0, lastEv=null, firstState=true, retry=0, homeErr="", busy=false;
-let cardOpen=false, dealAnim=false, lastGen=null, notesSeen=null, rolesOpen=false;
+let cardOpen=false, dealAnim=false, lastGen=null, notesSeen=null, rolesOpen=(typeof innerWidth==="number"&&innerWidth>=900);
 
 
 /* ---------- الاتصال ---------- */
@@ -1491,7 +1609,7 @@ function demoBar(){
 /* ---------- الحركات ---------- */
 const fxQ=[];let fxBusy=false,fxTimer=null,confettiStop=null;
 const STICKY=new Set(["kill","saved","nokill","out","tie","snipe"]);
-const isSticky=t=>STICKY.has(t)&&!(st&&st.online); // بالأون لاين ما فيه قاضي يسكرها، تسكر بروحها
+const isSticky=t=>STICKY.has(t)&&!(st&&(st.online||st.auto)); // القاضي الآلي (أون لاين أو مساعد) يسكرها بروحه // بالأون لاين ما فيه قاضي يسكرها، تسكر بروحها
 // شاشات الخبر: ما تنشال بالدوس، تظل لين اللعبة تمشي للخطوة الجاية
 const INFO=new Set(["fakepick","answer"]);
 const fxStepKey=()=>st?[st.gen,st.phase,st.step].join("|"):"";
@@ -1539,10 +1657,10 @@ function playNext(){
   else if(e.type==="deal"){cls="fx-deal";dur=2400;html=`<div class="fan">${[-30,-15,0,15,30].map((r,i)=>`<i style="transform:rotate(${r}deg);animation-delay:${i*.06}s"></i>`).join("")}</div><div class="big">توزعت الكروت</div><div class="sub">${isMe?"اقلب كرتك وغطّ الشاشة عن اللي جنبك":"كل واحد يشوف دوره بتلفونه"}</div>`;dealAnim=true;buzz(60)}
   else if(e.type==="dusk"){cls="fx-dusk mv-sky";dur=7000;html=(window.MV?MV.sky("dusk"):"")+stars(20)+`<div class="rx-event-scene dusk" aria-hidden="true"></div>`+`<div class="big">الليل</div><div class="sub">كل واحد يتابع تلفونه</div>`}
   else if(e.type==="dawn"){cls="fx-dawn mv-sky";dur=7000;html=(window.MV?MV.sky("dawn"):"")+`<div class="rx-event-scene dawn" aria-hidden="true"></div>`+`<div class="big">الصبح</div><div class="sub">بدا النهار</div>${(()=>{const c=((st&&st.copsUp)||[]).filter(isAlive);return c.length?`<div class="dawncops"><span class="l">👮 الشرطة</span><span class="n">${c.map(i=>esc(nm(i))).join(" و ")}</span><span class="h">${c.length===2?"واحد حقيقي وواحد مزيف، ومحد يدري منو":c.length>2?"فيهم الحقيقي وفيهم المزيف، ومحد يدري منو":""}</span></div>`:""})()}`;dur=9000}
-  else if(e.type==="kill"){cls="fx-kill"+(window.MV?" mv":"");dur=12000;const tape="مسرح جريمة · لا تقرب · ".repeat(8);html=(cls.includes(" mv")?MV.scope(e.who):"")+`<div class="tape t1"><span>${tape}</span></div><div class="tape t2"><span>${tape}</span></div>${polaroid(e.who,"x")}<div class="big">اغتيال</div><div class="sub">تم اغتيال ${esc(e.who)}</div><div class="sub" style="animation-delay:1.3s">صيدة سهلة والدكتور مدوّج 😴</div>${e.sniper?sniperUp(e.who):""}`;buzz([80,60,200])}
+  else if(e.type==="kill"){cls="fx-kill"+(window.MV?" mv":"");dur=12000;const tape="مسرح جريمة · لا تقرب · ".repeat(8);cls+=" crime";html=(cls.includes(" mv")?MV.scope(e.who):"")+`<div class="crime-bg" aria-hidden="true"></div><div class="crime-txt"><div class="big">اغتيال</div><div class="sub cname">تم اغتيال ${esc(e.who)}</div><div class="sub" style="animation-delay:1.3s">صيدة سهلة والدكتور مدوّج 😴</div></div>${e.sniper?sniperUp(e.who):""}`;buzz([80,60,200])}
   else if(e.type==="saved"){cls="fx-saved";dur=12000;html=(window.MV?MV.life():"")+`<svg class="cross" viewBox="0 0 64 64" fill="currentColor"><path d="M24 6h16v18h18v16H40v18H24V40H6V24h18z"/></svg><svg class="ecg" viewBox="0 0 320 90"><path d="M0 50 H90 L105 20 L120 80 L140 8 L158 70 L172 50 H320"/></svg><div class="big">اغتيال شامط</div><div class="sub">الدكتور موجووووود 🔥</div>`;buzz([40,80,40])}
   else if(e.type==="nokill"){cls="fx-dawn mv-sky";dur=12000;html=(window.MV?MV.sky("dawn"):"")+`<div class="rx-event-scene dawn" aria-hidden="true"></div>`+`<div class="big">خرمس</div><div class="sub">المافيا ما عرفوا يغتالون أحد</div>`}
-  else if(e.type==="out"){cls="fx-out hit"+(window.MV?" mv":"");dur=12000;html=`<svg class="gavel" viewBox="0 0 120 120" aria-hidden="true"><g class="gv"><rect x="54" y="40" width="10" height="66" rx="4" fill="#8a5a33"/><rect x="26" y="14" width="66" height="30" rx="8" fill="#5a3720" stroke="#b8cadd" stroke-width="3"/><rect x="21" y="19" width="9" height="20" rx="2" fill="#b8cadd"/><rect x="88" y="19" width="9" height="20" rx="2" fill="#b8cadd"/></g><ellipse cx="59" cy="112" rx="40" ry="6" fill="#2a1a0c"/></svg>${polaroid(e.who,"out")}<div class="sub" style="margin-top:14px">${esc(e.who)} طلع بالتصويت</div><div class="vcount" data-n="${+e.votes||0}">0</div>${e.sniper?sniperUp(e.who):""}`;buzz([30,40,160])}
+  else if(e.type==="out"){cls="fx-out hit"+(window.MV?" mv":"");dur=12000;cls+=" voteout";html=`<div class="crime-bg vo-bg" aria-hidden="true"></div><div class="crime-txt"><div class="big">انطرد</div><div class="sub cname">${esc(e.who)} طلع بالتصويت</div><div class="vcount" data-n="${+e.votes||0}">0</div></div>${e.sniper?sniperUp(e.who):""}`;buzz([30,40,160])}
   else if(e.type==="verdict"){cls="fx-verdict";dur=2700;html=`<div class="vd-spot" aria-hidden="true"></div><div class="vd-k">الشعب قرر</div><div class="vd-dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="vd-s">ومنو بيطلع الليلة…</div>`;buzz([40,260,40])}
   else if(e.type==="tie"){cls="fx-tie";dur=12000;html=`<svg class="scale" viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M60 8v74M30 84h60M14 22h92M14 22 4 52h22zM106 22l-10 30h22z"/></svg><div class="big">${e.none?"ما أحد صوّت":"تعادل"}</div><div class="sub">التصويت ما ينحسب</div>`}
   else if(e.type==="snipe"){cls="fx-snipe fx-snipe2";dur=12000;html=`<div class="sn-scope">${SCOPE_SVG}<span class="sn-name">${esc(e.who)}</span><i class="sn-x" aria-hidden="true"></i></div><div class="sn-flash" aria-hidden="true"></div><div class="big sn-after">القناص سحب ${esc(e.who)} 🎯</div>`;setTimeout(()=>buzz([30,40,260]),1400)}
@@ -1629,7 +1747,7 @@ function drawTimer(){
   el.hidden=false;el.classList.toggle("end",left<=0);el.classList.toggle("hot",left>0&&left<=5);
   const tt=el.querySelector(".t"),sec=left<=0?"0":ar(Math.ceil(left));
   if(tt.textContent!==sec){tt.textContent=sec;if(left>0&&left<=10)receptionAudio?.play("tick",{gain:left<=5?.7:.45,vary:false});if(left<=10){tt.classList.remove("tick");void tt.offsetWidth;tt.classList.add("tick")}}
-  const C=2*Math.PI*26;el.querySelector(".fgc").style.strokeDashoffset=String(C*(1-left/st.timer.dur));
+  const C=2*Math.PI*26;el.querySelector(".fgc").style.strokeDashoffset=String(C*(1-left/st.timer.dur));el.style.setProperty("--p",String(Math.max(0,Math.min(1,left/st.timer.dur))));
   if(left<=0&&lastBuzzT!==st.timer.id){lastBuzzT=st.timer.id;receptionAudio?.play("buzzer",{gain:.55});buzz([200,80,200])}
 }
 setInterval(drawTimer,200);
@@ -1793,13 +1911,14 @@ const nm=id=>P(id).name||"لاعب";
 const aliveIds=()=>st.players.filter(p=>p.alive).map(p=>p.id);
 function header(){
   const me=st.me;
-  return demoBar()+phaseScene()+`<div class="top"><div><h2>${st.judge?"القاضي":esc(me&&me.name||"")}</h2><span class="chip b">${PHASE_N[st.phase]||""}${st.round&&st.phase!=="lobby"&&st.phase!=="over"?" · الجولة "+ar(st.round):""}</span></div>
-  <div class="row" style="align-items:center">${st.phase==="lobby"?`<span class="code">${ar(st.code)}</span>`:""}<button class="btn sm ghost gd-btn" data-a="guide" aria-label="${st.online?"شلون نلعب أون لاين":st.judge?"دليل القاضي":"شلون نلعب"}"><b>؟</b> ${st.online?"الدليل":st.judge?"دليل القاضي":"شلون نلعب"}</button>${st.online&&st.me&&st.me.host&&!["lobby","over"].includes(st.phase)?`<button class="btn sm ghost" data-a="cancelGame">لغِ اللعبة</button>`:""}<button class="btn sm ghost" data-a="leave">اطلع</button></div></div>
+  const gtxt=st.online?"الدليل":st.judge?"دليل القاضي":"شلون نلعب";
+  return demoBar()+phaseScene()+`<div class="top bar1"><span class="b-who"><b>${st.judge?"القاضي":esc(me&&me.name||"")}</b><span class="b-ph">${PHASE_N[st.phase]||""}${st.round&&st.phase!=="lobby"&&st.phase!=="over"?" · الجولة "+ar(st.round):""}</span></span>${gameStats()}${st.phase==="lobby"?`<span class="code">${ar(st.code)}</span>`:""}<button class="menu-btn ${menuOpen?"on":""}" data-a="menu" aria-label="القائمة" aria-expanded="${menuOpen}"><i></i><i></i><i></i></button>
+  ${menuOpen?`<div class="tmenu"><button class="gd-btn" data-a="guide"><b>؟</b> ${gtxt}</button>${st.online&&st.me&&st.me.host&&!["lobby","over"].includes(st.phase)?`<button data-a="cancelGame">لغِ اللعبة</button>`:""}<button class="out" data-a="leave">اطلع من الغرفة</button></div>`:""}</div>
   ${(()=>{const mine=st.me&&st.timer&&st.timer.pid===st.me.id;
     const tf=st.timer&&st.timer.id!==lastTimerId;if(st.timer)lastTimerId=st.timer.id;
     return`<div class="timer ${tf?"fresh":""}" id="timer" data-keep="timer|${st.timer?st.timer.id:"-"}|${mine?1:0}|${st.timer?esc(st.timer.name):""}" hidden><span class="lab">${mine?"جا دورك":"يسولف الحين"}</span>${st.timer?`<div class="spav" style="--c:${mine?"var(--brass)":seatColor(st.timer.name||"")}"><i></i><i></i><i></i><span>${esc([...(st.timer.name||"")][0]||"؟")}</span></div>`:""}<div class="who">${mine?"دورك!":st.timer?esc(st.timer.name):""}</div><div class="ring"><svg viewBox="0 0 62 62"><circle class="bgc" cx="31" cy="31" r="26"/><circle class="fgc" cx="31" cy="31" r="26" stroke-dasharray="163.36" stroke-dashoffset="0"/></svg><div class="t">40</div></div><div class="over">${mine?"بس بس لا تكثر":"بس بس لا يكثر"}</div></div>`})()}
-  ${(st.online||st.phase==="night0")&&st.deadline&&!st.timer&&!["lobby","over"].includes(st.phase)?`<div class="onl-cd" id="onlCd" data-end="${st.deadline}" ${st.phase==="night0"?`data-cap="30"`:""}><span class="lbl">${({deal:"شوفوا أدواركم",night0:"الصبح يطلع بعد",night:"الخطوة تخلص بعد",day:"الكلام يبدا بعد",vote:"وقت التصويت",result:"الليل بعد"})[st.phase]||""}</span><b>…</b></div>`:""}
-  ${st.announce&&st.phase!=="lobby"?`<p class="announce ${(()=>{const c=st.announce!==lastAnn;lastAnn=st.announce;return c?"changed":""})()}">${esc(ar(st.announce))}</p>`:""}`;
+  ${(st.auto||st.online||st.phase==="night0")&&st.deadline&&!st.timer&&!["lobby","over"].includes(st.phase)?`<div class="onl-cd" id="onlCd" data-end="${st.deadline}" ${st.phase==="night0"?`data-cap="30"`:""}><span class="lbl">${({deal:"شوفوا أدواركم",night0:"الصبح يطلع بعد",night:"الخطوة تخلص بعد",day:"الكلام يبدا بعد",vote:"وقت التصويت",result:"الليل بعد"})[st.phase]||""}</span><b>…</b></div>`:""}
+  ${st.announce&&st.phase!=="lobby"&&st.phase!=="vote"?`<p class="announce ${(()=>{const c=st.announce!==lastAnn;lastAnn=st.announce;return c?"changed":""})()}">${esc(ar(st.announce))}</p>`:""}`;
 }
 /* لوحة التصويت: دور منو، ترتيب الأصوات، ومنو صوّت على منو */
 let lastTurnKey=null;const lastTally={},seenCast=new Set();
@@ -1822,10 +1941,9 @@ function voteStage(opts={}){
   const skip=V.order.filter(v=>V.votes[v]==="none");
   const rows=Object.entries(t).sort((a,b)=>b[1]-a[1]);
   const key=st.gen+"|"+st.round,top=rows.length?rows[0][1]:0;
-  h+=`<div class="panel"><h3>الأصوات</h3>${rows.length?`<div class="vcards">${rows.map(([id,c])=>{
-    const k=key+"|"+id,bump=(lastTally[k]||0)<c;lastTally[k]=c;
-    return`<div class="vcard ${c===top?"top":""} ${bump?"bump":""}" data-id="${id}" style="--c:${seatColor(nm(id))}"><div class="vh"><span class="av">${esc([...nm(id)][0]||"؟")}</span><span class="sn">${esc(nm(id))}${st.me&&id===st.me.id?" (أنت)":""}</span><span class="chips" aria-hidden="true">${Array.from({length:Math.min(c,8)},(_,i)=>`<i class="${bump&&i===Math.min(c,8)-1?"drop":""}"></i>`).join("")}</span><span class="vn">${ar(c)}</span></div>
-      <div class="vby"><span class="muted small">صوّتوا عليه:</span>${by[id].map(v=>{const kk=key+"|"+v,n=!seenCast.has(kk);seenCast.add(kk);return`<span class="vv ${n?"new":""}">${esc(nm(v))}${st.me&&v===st.me.id?" (أنت)":""}</span>`}).join("")}</div></div>`}).join("")}</div>`:`<p class="muted small">${skip.length?"ما أحد صوّت على أحد للحين.":"ما أحد صوّت للحين."}</p>`}${skip.length?`<p class="muted small">ما صوّتوا على أحد: ${skip.map(v=>esc(nm(v))+(st.me&&v===st.me.id?" (أنت)":"")).join("، ")}</p>`:""}</div>`;
+  // ترتيب الأصوات بسطر، وتحته جدول صغير: منو صوّت على منو
+  h+=`<div class="panel vtab"><div class="vt-h"><h3>الأصوات</h3>${rows.length?`<div class="vt-rank">${rows.map(([id,c])=>`<span class="${c===top?"top":""}">${esc(nm(id))}${st.me&&id===st.me.id?" (أنت)":""} <b>${ar(c)}</b></span>`).join("")}</div>`:""}</div>
+    ${V.order.some(v=>V.votes[v])?`<div class="vt-rows">${V.order.filter(v=>V.votes[v]).map(v=>{const x=V.votes[v],kk=key+"|"+v,n=!seenCast.has(kk);seenCast.add(kk);return`<div class="vt-r ${n?"new":""}"><span class="a">${esc(nm(v))}${st.me&&v===st.me.id?" (أنت)":""}</span><span class="ar">←</span><span class="b ${x==="none"?"none":""}">${x==="none"?"ما صوّت":esc(nm(x))+(st.me&&x===st.me.id?" (أنت)":"")}</span></div>`}).join("")}</div>`:`<p class="muted small">ما أحد صوّت للحين.</p>`}</div>`;
   return h;
 }
 /* اللاعبين بالانتظار: كرت لكل واحد بأول حرف من اسمه */
@@ -1881,7 +1999,7 @@ const GUIDE=[
   "إذا تعادلوا أو ما أحد صوّت، التصويت ما ينحسب.",
   "بعد النتيجة دوس «الليل»."]},
  {k:"sniper",t:"القناص",items:[
-  "إذا طلع القناص (بالتصويت أو انغتال) يختار من تلفونه واحد يسحبه وياه.",
+  "إذا طلع القناص (بالتصويت أو انغتال) يختار من تلفونه واحد يسحبه وياه، ويطلعون ثنينهم. دور اللي انسحب ما يبين لأحد.",
   "ما تقدر تكمل لين يختار.",
   "إذا تلفونه فيه مشكلة افتح «تلفونه فيه مشكلة؟ اختار بداله» واختار أنت."]},
  {k:"night",t:"الليل",items:[
@@ -1896,7 +2014,7 @@ const GUIDE=[
   "دايم شغالة بلعبة القاضي، مع افتراضي أو مخصص.",
   "الفكرة: محد يقعد بدون شي بالليل. الكل ماسك تلفونه ويختار، فما يبين منو عنده دور ومنو فداوي.",
   "<b>الليلة الأولى</b> خطوة وحدة: الشريف يفتش والمافيا يختارون النصاب، وبعدين الكل يجاوب «منو تشك إنه مافيا؟»، واللي مو مافيا يجاوبون بعد «منو تتوقع النصاب؟».",
-  "<b>من الليلة الثانية</b> الكل يختار بنفس الوقت بخطوة وحدة: المافيا يغتالون، الدكتور يفزع، الشريف يفتش، وكل واحد (إلا الشريف والدكتور) بعد ما يخلص دوره يخمن «منو تشك فيه؟».",
+  "<b>من الليلة الثانية</b> الكل يختار بنفس الوقت بخطوة وحدة: المافيا يغتالون، الدكتور يفزع، الشريف يفتش، وكل واحد بعد ما يخلص دوره يخمن «منو تشك فيه؟» (الشك دوسة وحدة بدون تأكيد).",
   "زر «الصبح» يشتغل أول ما المافيا والدكتور والشريف يخلصون. اللي ما خلصوا تخمينهم تشوف أسماءهم فوق الزر، وتقدر تنطرهم أو تكمل.",
   "<b>الصبح</b> يطلع للكل نسبة شك الشعب على كل لاعب، بدون ما يبين منو خمّن منو. تقدر تفتح فيها النقاش.",
   "<b>نقاط المحقق</b>: كل تخمين صح لواحد من الشعب بنقطة. ما تبين وسط اللعبة، وبالنهاية يطلع «أحسن محقق».",
@@ -1921,7 +2039,7 @@ const PGUIDE=[
   "<b>النصاب</b> 🤪: واحد من المافيا يسوي نفسه الشريف، ويتكلم أول بالنهار عشان يلخبط الشعب.",
   "<b>الشريف</b> 👮: كل ليلة يفتش واحد ويعرف إذا مافيا ولا لا. تفتيشاته محدودة (بعدد المافيا).",
   "<b>الدكتور</b> 🩺: كل ليلة يفزع لواحد. إذا المافيا اختاروا نفس الشخص، ما يموت.",
-  "<b>القناص</b> 🎯: من الشعب. إذا طلع بالتصويت أو اغتالوه، يسحب واحد وياه.",
+  "<b>القناص</b> 🎯: من الشعب. إذا طلع بالتصويت أو اغتالوه، يسحب واحد وياه، ودوره ما يبين.",
   "<b>الفداوي</b>: من الشعب، ما عنده شي بالليل. سلاحه كلامه وتصويته."],
   tip:"دورك سر: لا تخلي أحد يشوف شاشتك، ولا تقول دورك. بنهاية اللعبة تنكشف أدوار الكل."},
  {k:"lobby",t:"قبل لا تبدون",items:[
@@ -1959,7 +2077,7 @@ const OGUIDE=[
   "<b>النصاب</b> 🤪: واحد من المافيا يسوي نفسه الشريف، ويتكلم أول بالنهار عشان يلخبط الشعب.",
   "<b>الشريف</b> 👮: كل ليلة يفتش واحد ويعرف إذا مافيا ولا لا. تفتيشاته محدودة (بعدد المافيا).",
   "<b>الدكتور</b> 🩺: كل ليلة يفزع لواحد. إذا المافيا اختاروا نفس الشخص، ما يموت.",
-  "<b>القناص</b> 🎯: من الشعب. إذا طلع بالتصويت أو اغتالوه، يسحب واحد وياه.",
+  "<b>القناص</b> 🎯: من الشعب. إذا طلع بالتصويت أو اغتالوه، يسحب واحد وياه، ودوره ما يبين.",
   "<b>الفداوي</b>: من الشعب، ما عنده شي بالليل. سلاحه كلامه وتصويته."],
   tip:"دورك سر: لا تخلي أحد يشوف شاشتك، ولا تقول دورك. بنهاية اللعبة تنكشف أدوار الكل."},
  {k:"lobby",t:"قبل لا تبدون",items:[
@@ -1980,7 +2098,7 @@ const OGUIDE=[
  {k:"night",t:"الليل",items:[
   "خطوة وحدة بدقيقة: <b>المافيا</b> يغتالون (حتى ربعهم أو نفسهم)، <b>الدكتور</b> يفزع، و<b>الشريف</b> يفتش، كلهم بنفس الوقت.",
   "إذا المافيا تعادلوا لين يخلص الوقت، اللعبة تختار من اختياراتهم.",
-  "كل واحد يخلص دوره أول (الاغتيال، الفزعة، التفتيش)، وبعدين الكل يخمن «منو تشك فيه؟»، إلا الشريف يفتش بس والدكتور يفزع بس.",
+  "كل واحد يخلص دوره أول (الاغتيال، الفزعة، التفتيش)، وبعدين الكل يخمن «منو تشك فيه؟»، حتى الشريف والدكتور. الشك دوسة وحدة بدون تأكيد.",
   "اللي يفصل بالليل ما ننطره، تروح عليه خطوته."]},
  {k:"day",t:"النهار والكلام",items:[
   "الصبح ينعلن منو انغتال أو إن الدكتور لحّق.",
@@ -2025,11 +2143,31 @@ function settingsPanel(){
   const step=(k,v,lab,unit,minus,plus)=>`<div class="stp"><span>${lab}</span><div class="stp-c"><button class="btn sm" data-a="set" data-k="${k}" data-v="${minus}" ${minus===null?"disabled":""} aria-label="أقل">−</button><b>${ar(v)}<small>${unit}</small></b><button class="btn sm" data-a="set" data-k="${k}" data-v="${plus}" ${plus===null?"disabled":""} aria-label="أكثر">+</button></div></div>`;
   return`<div class="panel"><h3>الإعدادات</h3><div class="seg"><button class="pick ${cu?"":"on"}" data-a="set" data-k="mode" data-v="default">افتراضي</button><button class="pick ${cu?"on":""}" data-a="set" data-k="mode" data-v="custom">مخصص</button></div>
   ${cu?step("cap",cap,"عدد اللاعبين","",cap>capMin?cap-1:null,cap<30?cap+1:null)+step("mafia",mf,"عدد المافيا","",mf>1?mf-1:null,room?mf+1:null)+step("cops",cops,"عدد الشرطة (الشريف)","",cops>1?cops-1:null,room?cops+1:null)+step("docs",docs,"عدد الدكاترة","",docs>1?docs-1:null,room?docs+1:null)+step("talk",c.talk,"وقت كل واحد يتكلم"," ثانية",c.talk>10?c.talk-10:null,c.talk<300?c.talk+10:null)+`<p class="muted small">أول ${ar(cap)} يدخلون، واللي بعدهم يطلع له "العدد اكتمل". النصابين بعدد الشرطة${cops>mf?` (بس ما يزيدون عن المافيا، فبيكونون ${ar(mf)})`:""}، والباقين فداوية مع القناص.</p>`
-  :`<p class="muted small">المافيا حسب عدد اللاعبين${J.mafiaNext?` (الحين ${ar(J.mafiaNext)})`:""}، وكل واحد يتكلم ${ar(st.local?60:40)} ثانية.</p>`}</div>`;
+  :`<p class="muted small">المافيا حسب عدد اللاعبين${J.mafiaNext?` (الحين ${ar(J.mafiaNext)})`:""}، وكل واحد يتكلم ${ar(st.local?60:40)} ثانية.</p>`}
+  ${st.judge?`<div class="sep"></div><div class="stp assist-set"><span>القاضي المساعد 🤖<small class="muted">القاضي الآلي يمشي اللعبة (الدور والوقت والليل والتصويت)، وأنت تشوف الأدوار وتقدر توقفه وتمسكها بيدك متى ما تبي.</small></span><div class="seg"><button class="pick ${c.assist?"":"on"}" data-a="set" data-k="assist" data-v="0">لا</button><button class="pick ${c.assist?"on":""}" data-a="set" data-k="assist" data-v="1">إيه</button></div></div>`:""}</div>`;
+}
+/* القاضي المساعد: القاضي يشوف إذا القاضي الآلي شغال ويوقفه أو يرجعه */
+function assistBar(){
+  const A=st.assist;if(!A||["lobby","over"].includes(st.phase))return"";
+  return A.on?`<div class="panel assistbar on"><span class="ab-t"><b>🤖 القاضي الآلي يمشي اللعبة</b><span class="muted small">تقدر تتدخل بأي وقت، أو توقفه وتمسكها بيدك.</span></span><button class="btn sm" data-a="assist" data-v="0">وقّفه</button></div>`
+    :`<div class="panel assistbar"><span class="ab-t"><b>✋ أنت ماسك اللعبة</b><span class="muted small">القاضي الآلي واقف. رجّعه ويكمل من نفس المكان.</span></span><button class="btn sm primary" data-a="assist" data-v="1">رجّعه</button></div>`;
+}
+/* فوق جنب الجولة: عدد المافيا باللعبة وكم تفتيش باقي (للكل، بدون أدوار) */
+let menuOpen=false;
+function gameStats(){
+  if(!st.mafiaN||["lobby","over"].includes(st.phase))return"";
+  return`<span class="gstats"><span class="gs m">مافيا <b>${ar(st.mafiaN)}</b></span><span class="gs q">تفتيش <b>${ar(st.qLeft||0)}</b></span></span>`;
+}
+/* القاضي الآلي بالنهار: منو يسولف بعده، والباقين اللي ما سولفوا بالترتيب */
+function talkQueue(){
+  if(!st.auto||st.phase!=="day"||st.sniperPending)return"";
+  const q=(st.talkQ||[]).filter(isAlive),me=st.me&&st.me.id,nmx=i=>esc(nm(i))+(i===me?" (أنت)":"");
+  if(!q.length)return st.timer?`<div class="panel tq"><div class="tq-h"><span class="lab">بعده</span><span class="tq-next">${st.canVote?"التصويت 🗳️":"الليل 🌙"}</span></div><span class="muted small">هذا آخر واحد يسولف.</span></div>`:"";
+  return`<div class="panel tq"><div class="tq-h"><span class="lab">${st.timer?"يسولف بعده":"أول واحد يسولف"}</span><span class="tq-next">${nmx(q[0])}</span></div><div class="tq-rest"><span class="muted small">باقي ${ar(q.length)} ما سولفوا، بالدور:</span><div class="tq-list">${q.map((i,k)=>`<span class="tq-i ${i===me?"me":""}"><i>${k+1}</i>${nmx(i)}</span>`).join("")}</div></div></div>`;
 }
 /* نص الدور: بالأون لاين القاضي آلي، فالتعادل يعيدون فيه والقناص يشوف بروحه */
 function roleDesc(r){if(!(st&&st.online))return r.d;
-  return r.d.replace("وإذا تعادلتوا القاضي يختار من اختياراتكم.","وإذا تعادلتوا لين يخلص الوقت، اللعبة تختار من اختياراتكم.").replace("وتعرف دوره أنت والقاضي بس.","وتعرف دوره بروحك.")}
+  return r.d.replace("وإذا تعادلتوا القاضي يختار من اختياراتكم.","وإذا تعادلتوا لين يخلص الوقت، اللعبة تختار من اختياراتكم.")}
 /* --- القاضي --- */
 function judgeView(){
   const J=st.judge;let h=header();
@@ -2045,7 +2183,7 @@ function judgeView(){
     <div class="panel"><h3>منو دخل <span class="count">${ar(n)}</span></h3>${n?seats(true):`<p class="muted">ما أحد دخل للحين.</p>`}</div>`;
     return h;
   }
-  h+=`<div class="jmain">`+(st.phase==="over"?winHero():"")+judgeCops()+judgeControls()+`</div><div class="jside">`+(st.phase==="over"?"":rolesBoard());
+  h+=`<div class="jmain">`+assistBar()+(st.phase==="over"?winHero():"")+judgeCops()+judgeControls()+`</div><div class="jside">`+(st.phase==="over"?"":rolesBoard());
   if(J.log.length)h+=`<details class="panel"><summary class="muted">شنو صار باللعبة؟</summary><ul class="notes">${J.log.slice().reverse().map(l=>`<li>${esc(l)}</li>`).join("")}</ul></details>`;
   return h+`</div>`;
 }
@@ -2088,6 +2226,7 @@ function judgeControls(){
     h+=nightCard()+`<div class="steps">${S.map((s,k)=>`<span class="${k===i?"cur":k<i?"done":""}">${STEP_N[s]}</span>`).join("")}</div><p class="script">${say}</p>${nightStatus()}`;
     h+=stepFallback();
     if((J.fakeWait||[]).length)h+=`<p class="small adv-miss">النصاب تحدد، وننطر المافيا يأكدون إنهم عرفوه: ${J.fakeWait.map(i=>`<b>${esc(nm(i))}</b>`).join("، ")}</p><button class="btn sm ghost" data-a="cmd" data-c="fakeOkAll">تلفون واحد منهم علق؟ كمّل بدونهم</button>`;
+    if(st.idleWait)h+=`<p class="small err">⏱️ ننطر ١٥ ثانية <span class="snipecd" data-end="${st.idleAt}"><b>…</b></span>: اللي ما اختار «تشك بمنو؟» بينطرد، وبعدها يطلع الصبح.</p>`;
     if(st.adv&&(J.missing||[]).length)h+=`<p class="small adv-miss">ما خلصوا اختيارهم للحين: ${J.missing.map(i=>`<b>${esc(nm(i))}</b>`).join("، ")}</p>`;
     if(p==="night0"){h+=`<p class="muted small n0note">⏱️ الليلة الأولى وقتها 30 ثانية، والصبح يطلع بروحه. اللي ما يختار تروح عليه، والنصاب إذا ما تحدد تختاره اللعبة. تقدر تختار بدال أي واحد تلفونه علق من فوق.</p>`;return h+`</div>`}
     if(!st.stepDone)h+=`<p class="small err">ما تقدر تكمل لين ${({police:"الشريف يفتش",mafia:p==="night0"?((J.fakeWait||[]).length?"المافيا يأكدون إنهم عرفوا النصاب":"المافيا يختارون النصاب"):"المافيا يختارون منو يغتالون",doctor:"الدكتور يفزع",all:p==="night0"?"الشريف يفتش والمافيا يختارون النصاب ويأكدون":"المافيا والدكتور والشريف يخلصون"})[st.step]}، أو اختار أنت بداله.</p>`;
@@ -2095,7 +2234,8 @@ function judgeControls(){
   }else if(p==="day"){
     h+=suspectPanel().replace('<div class="panel suspect">','<div class="suspect in-judge">');
     {const isCop=i=>J.roles[i]==="cop"||(J.fakes||[]).includes(i),copsStarted=(st.timer&&isCop(st.timer.pid))||Object.keys(st.talked||{}).some(i=>st.talked[i]&&isCop(i));
-    if(!copsStarted)h+=`<p class="script">${st.round===1?"<b>أسماء الشرطة طالعة للكل بتلفوناتهم.</b> ":""}الشرطة يتكلمون أول، اختار منو يبدا منهم. بعدين الشعب واحد واحد، وكل واحد له ${ar(J.talk||40)} ثانية.</p>`;}
+    if(st.auto)h+=talkQueue();
+    else if(!copsStarted)h+=`<p class="script">${st.round===1?"<b>أسماء الشرطة طالعة للكل بتلفوناتهم.</b> ":""}الشرطة يتكلمون أول، اختار منو يبدا منهم. بعدين الشعب واحد واحد، وكل واحد له ${ar(J.talk||40)} ثانية.</p>`;}
     if(st.sniperPending)h+=sniperFallback();
     else{
       if(st.timer)h+=`<div class="row"><button class="btn" data-a="cmd" data-c="restartT">أعد الوقت</button><button class="btn danger" data-a="cmd" data-c="stopT">وقّف الوقت</button></div>`;
@@ -2165,20 +2305,26 @@ function playerView(){
   if(st.phase==="lobby"&&st.online)return h+onlineLobby();
   if(st.phase==="lobby"){
     const rd=!!(st.ready&&st.ready[me.id]);
-    return h+`<div class="panel nightbox"><div class="moon"></div><h2>${rd?"جاهز ✓ ننطر الباقين":"دوس جاهز"}</h2><p class="muted">${ar(st.players.length)} لاعب بالغرفة · أقل شي ${ar(st.minPlayers)}. القاضي ما يقدر يبدا لين الكل يجهز.</p><button class="btn ${rd?"":"primary"} ready-btn" data-a="ready" data-v="${rd?0:1}">${rd?"مو جاهز":"جاهز ✓"}</button>
-      <div class="row pl-extra"><button class="btn sm ghost" data-a="share"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg> ارسل الرقم للربع</button><button class="btn sm ghost" data-a="guide"><b>؟</b> شلون نلعب</button></div>
-      <p class="muted small">أول مرة تلعب؟ دوس «شلون نلعب» وتعرف الأدوار في دقيقة.</p></div>
-    <div class="panel"><h3>منو دخل <span class="count">${ar(st.players.length)}</span></h3>${seats(false)}</div>`;
+    const nR=st.players.filter(p=>st.ready&&st.ready[p.id]).length;
+    return h+`<div class="panel lobby-top"><div class="lt-h"><h2>منو دخل</h2><span class="muted">${ar(st.players.length)} لاعب · جاهز ${ar(nR)}</span></div>${seats(false)}
+      <div class="row pl-extra"><button class="btn sm ghost" data-a="share">ارسل الرقم للربع</button><button class="btn sm ghost" data-a="guide"><b>؟</b> شلون نلعب</button></div></div>
+    <div class="ready-dock"><button class="btn ${rd?"":"primary"} ready-btn" data-a="ready" data-v="${rd?0:1}">${rd?"جاهز ✓ · دوس إذا مو جاهز":"جاهز"}</button><span class="muted small">${st.players.length<st.minPlayers?`تحتاجون ${ar(st.minPlayers-st.players.length)} بعد`:"القاضي يبدا لما الكل يجهز"}</span></div>`;
   }
   if(!me.inGame&&me.spectator)return h+`<div class="panel spect"><h2>👀 تتفرج</h2><p class="muted small">تشوف اللي يشوفه الكل بس: ما تعرف الأدوار ولا تسمع المافيا. تدخل اللعبة الجاية لما يبدونها.</p></div>`+(st.phase==="over"?overView():(st.vote?voteStage():"")+aliveList()+chatPanels());
   if(!me.inGame)return h+`<div class="panel"><p>اللعبة بدت وأنت مو فيها. انطر لين تخلص وتبدا وحدة جديدة.</p></div>`;
   if(st.phase==="over")return h+overView();
   const alive=P(me.id).alive;
-  if(st.phase==="deal")return h+cardView()+`<div class="panel nightbox"><div class="moon"></div><h2>احفظ دورك</h2><p class="muted">${st.online?"أول ما يخلص الوقت الكرت ينشال.":"أول ما يبدا القاضي اللعبة الكرت ينشال."}</p></div>`;
+  if(st.phase==="deal")return h+cardView(); // كرتك بروحه، عشان الشكل يكون مرتب
   if(st.sniperPending&&st.sniperPending!==me.id&&["day","result"].includes(st.phase))return h+scopeWait(); // القناص يختار: الكل يشوف السكوب يدوّر
   if(!alive&&isM(me.role)&&st.phase==="night"&&(me.todo||[]).includes("kill"))return h+advNight(aliveIds().filter(i=>i!==me.id),aliveIds())+chatPanels()+aliveList();
   if(!alive&&st.sniperPending!==me.id)return h+`<div class="panel"><h2>طلعت من اللعبة</h2><p class="muted">${st.online&&!st.local?"صرت بالمقبرة: تسولف ويا الطالعين، وتقرا شات المافيا بس ما تكتب فيه.":"لا تتكلم ولا تأشر، تابع لين تخلص."}</p></div>`+chatPanels()+(st.vote?voteStage():"")+aliveList();
-  return h+actionView()+chatPanels()+hostPanel();
+  return h+idleBar()+actionView()+chatPanels()+hostPanel();
+}
+/* آخر ١٥ ثانية من الليل: اللي ما اختار «تشك بمنو؟» يطلع له عداد، وإذا خلص ينطرد */
+function idleBar(){
+  if(!st.idleAt||!["night","night0"].includes(st.phase)||!isAlive(st.me.id)||(st.me.sel&&st.me.sel.guess))return"";
+  const left=(st.idleAt-(Date.now()+offset))/1000;
+  return`<div class="idlecd ${st.idleWait||left<=15?"show":""}" data-end="${st.idleAt}"><b>…</b><span>اختار «منو تشك فيه؟» قبل لا يخلص الوقت، وإلا تنطرد من اللعبة</span></div>`;
 }
 function cardView(){
   if(st.phase!=="deal")return "";
@@ -2203,13 +2349,14 @@ function snipeTimer(mine){
     :`<p class="muted small">ننطر القناص يرد… <span class="snipecd" data-end="${S.dl}"><b>…</b></span></p>`;
   return`<p class="muted small">باقي لك <span class="snipecd" data-end="${S.dl}"><b>…</b></span></p>`;
 }
+setInterval(()=>{document.querySelectorAll(".idlecd").forEach(el=>{const left=Math.max(0,Math.ceil((+el.dataset.end-(Date.now()+offset))/1000));el.classList.toggle("show",left<=15);const b=el.querySelector("b"),t=ar(left);if(b&&b.textContent!==t)b.textContent=t})},250);
 setInterval(()=>{document.querySelectorAll(".snipecd").forEach(el=>{const left=Math.max(0,Math.ceil((+el.dataset.end-(Date.now()+offset))/1000));const b=el.querySelector("b");const t=ar(left)+" ث";if(b&&b.textContent!==t)b.textContent=t})},250);
 // كل اختيار يبي تأكيد: أول دوسة تختار، وبعدين «متأكد؟» عشان ما يروح بالغلط (نفس الشكل للكل، فما يبين منو عنده دور)
 let qPend=null; // {k,id,key}
 const qKey=()=>st?[st.gen,st.phase,st.round,st.step,st.sniperPending||"",st.vote?st.vote.turn:""].join("|"):"";
 const CONF={
-  query:{q:x=>`متأكد تبي تفتش عن ${x}؟`,y:"إيه، فتّش عنه ✓"},
-  save:{q:x=>`متأكد تبي تفزع لـ${x}؟`,y:"إيه، أفزع له ✓"},
+  query:{q:x=>`<span>تفتش عن</span>${x}<span>متأكد؟</span>`,y:"إيه، فتّش عنه ✓"},
+  save:{q:x=>`<span>تفزع لـ</span>${x}<span>متأكد؟</span>`,y:"إيه، أفزع له ✓"},
   kill:{q:x=>`متأكد تبي تغتال ${x}؟`,me:"متأكد تبي تغتال نفسك؟",y:"إيه، اغتاله ✓"},
   vote:{q:x=>`متأكد تصوّت على ${x}؟ صوتك ما يتغير.`,none:"متأكد ما تبي تصوّت على أحد؟ صوتك ما يتغير.",y:"إيه، صوّت ✓"},
   snipe:{q:x=>`متأكد تسحب ${x} وياك؟`,y:"إيه، اسحبه ✓"},
@@ -2222,16 +2369,19 @@ function picker(k,ids,red){
   const sel=st.me.sel&&st.me.sel[k];
   if(st.adv&&(st.phase==="night"||st.phase==="night0"))ids=seedShuffle(ids,[st.me.id,st.gen,st.round,st.step,k].join("|"));
   if(qPend&&(qPend.key!==qKey()||(qPend.k===k&&qPend.id!=="none"&&!ids.includes(qPend.id))))qPend=null;
-  const pend=qPend&&qPend.k===k?qPend.id:null,c=CONF[k]||CONF.guess;
+  const direct=k==="guess"||k==="fguess"; // الشك بدون تأكيد: دوسة وحدة وخلاص
+  const pend=!direct&&qPend&&qPend.k===k?qPend.id:null,c=CONF[k]||CONF.guess;
   const pk=[st.gen,st.phase,st.round,k,sel].join("|"),pop=sel&&!pend&&!popSeen.has(pk);if(pop)popSeen.add(pk);
   const hasNone=k==="guess"||k==="fguess"||k==="vote";
   const lab=id=>id===st.me.id&&k==="fakecop"?"أنا":esc(nm(id))+(id===st.me.id?" (أنت)":"");
   const on=id=>pend?pend===id:sel===id;
-  const none=hasNone?`<button class="pick none ${on("none")?"on":""}" data-a="qpend" data-k="${k}" data-id="none">${k==="fguess"?"ما أدري، ما عندي توقع":k==="vote"?"ما أبي أصوّت على أحد":"ما عندي شك بأحد"}</button>`:"";
-  const grid=`<div class="grid">${ids.map(id=>`<button class="pick hasav ${red?"red":""} ${on(id)?"on"+(pop&&sel===id?" pop":""):""}" data-a="qpend" data-k="${k}" data-id="${id}">${pav(id)}<span class="pn">${lab(id)}</span></button>`).join("")}${none}</div>`;
-  if(!pend)return grid+(sel?"":`<p class="muted small">اختار واحد، وبعدين أكّد.</p>`);
+  const how=direct?"act":"qpend";
+  const none=hasNone?`<button class="pick none ${on("none")?"on":""}" data-a="${how}" data-k="${k}" data-id="none">${k==="fguess"?"ما أدري، ما عندي توقع":k==="vote"?"ما أبي أصوّت على أحد":"ما عندي شك بأحد"}</button>`:"";
+  const grid=`<div class="grid">${ids.map(id=>`<button class="pick hasav ${red?"red":""} ${on(id)?"on"+(pop&&sel===id?" pop":""):""}" data-a="${how}" data-k="${k}" data-id="${id}">${pav(id)}<span class="pn">${lab(id)}</span></button>`).join("")}${none}</div>`;
+  if(!pend)return grid;
   const who=pend==="none"?"":`<b>${esc(nm(pend))}</b>`,qt=pend==="none"?c.none:pend===st.me.id&&c.me?c.me:c.q(who);
-  return grid+`<div class="qconfirm"><p>${qt}</p><div class="row"><button class="btn primary" data-a="act" data-k="${k}" data-id="${pend}">${c.y}</button><button class="btn ghost" data-a="qpend" data-k="${k}" data-id="">لا، بغيّر</button></div></div>`;
+  const big=k==="query"||k==="save"; // تأكيد التفتيش والفزعة: الاسم بخط كبير
+  return grid+`<div class="qconfirm ${big?"big":""}"><p>${qt}</p><div class="row"><button class="btn primary" data-a="act" data-k="${k}" data-id="${pend}">${c.y}</button><button class="btn ghost" data-a="qpend" data-k="${k}" data-id="">لا، بغيّر</button></div></div>`;
 }
 // اختيارات ربعك المافيا: كل واحد وش يرشح، من بيانات السيرفر مباشرة
 function teamPicks(){
@@ -2241,14 +2391,17 @@ function teamPicks(){
   const tgt=x=>x.pick===x.id?"نفسه":x.pick===st.me.id?"أنت":esc(nm(x.pick));
   return`<div class="list mpicks">${t.map(x=>`<div class="li"><span class="nm">${x.pick?(fake?(x.pick===st.me.id?`<b>${esc(nm(x.id))}</b> يرشحك <b>أنت</b> نصاب`:`<b>${esc(nm(x.id))}</b> يرشح <b>${tgt(x)}</b> نصاب`):(x.pick===st.me.id?`<b>${esc(nm(x.id))}</b>${dn(x)} يرشح نغتالك <b>أنت</b>`:`<b>${esc(nm(x.id))}</b>${dn(x)} يرشح نغتال <b>${tgt(x)}</b>`)):`<b>${esc(nm(x.id))}</b>${dn(x)} <span class="small muted">ما رشح أحد للحين</span>`}</span></div>`).join("")}</div>`;
 }
+let plOpen=false;
 function aliveList(){
-  return`<div class="panel"><h3>اللاعبين</h3><div class="list">${st.players.map(p=>{const sp=st.timer&&st.timer.pid===p.id,done=st.talked&&st.talked[p.id]&&!sp;
+  const al=st.players.filter(p=>p.alive).length,out=st.players.length-al;
+  if(!plOpen)return`<button class="panel susp-card pl-card" data-a="plist" aria-expanded="false"><span class="sc-ic" aria-hidden="true">👥</span><span class="sc-t"><b>اللاعبين</b><span class="muted small">${ar(al)} باقين${out?` · ${ar(out)} طلعوا`:""}</span></span><span class="chev">⌄</span></button>`;
+  return`<div class="panel"><button class="susp-head" data-a="plist" aria-expanded="true"><h3>اللاعبين</h3><span class="chev up">⌄</span></button><div class="list">${st.players.map(p=>{const sp=st.timer&&st.timer.pid===p.id,done=st.talked&&st.talked[p.id]&&!sp;
     return`<div class="li ${p.alive?"":"out"} ${sp?"speak":""} ${done?"said":""} ${st.online&&p.mic&&p.mic.on&&p.mic.mute?"muted":""}" data-pid="${p.id}">${dot(p)}${st.online&&!st.local?MIC_SVG:""}<span class="nm">${esc(p.name)}${p.id===st.me.id?" (أنت)":""}</span>${sp?`<span class="chip b">يتكلم</span>`:done?`<span class="chip t">✓ سولف</span>`:""}</div>`}).join("")}</div></div>`;
 }
 function actionView(){
   const p=st.phase,me=st.me,role=me.role,al=aliveIds(),others=al.filter(i=>i!==me.id);
   const nightBox=t=>`<div class="panel nightbox"><div class="zz"><span class="leye"><i></i></span><span class="leye"><i></i></span><b>z</b><b>z</b><b>z</b></div><h2>${t||"غمّض عيونك"}</h2><p class="muted small">${st.online?"مو دورك الحين، انطر لين تجي خطوتك.":"مو دورك الحين، القاضي بيصحّيك."}</p></div>`;
-  if(st.sniperPending===me.id)return`<div class="panel snipep"><div class="snipe-scope" aria-hidden="true">${ICON.sniper}</div><span class="snipe-k">طلعت، بس ما طلعت بروحك</span><h2>أنت القناص 🎯</h2><p>اختار واحد يطلع وياك. ${st.online?"دوره يطلع لك بروحك.":"دوره يطلع لك أنت والقاضي بس."} اللعبة ما تكمل لين تسحب أحد.</p>${snipeTimer(true)}${picker("snipe",others,true)}</div>`;
+  if(st.sniperPending===me.id)return`<div class="panel snipep"><div class="snipe-scope" aria-hidden="true">${ICON.sniper}</div><span class="snipe-k">طلعت، بس ما طلعت بروحك</span><h2>أنت القناص 🎯</h2><p>اختار واحد يطلع وياك، ودوره ما يبين لأحد. اللعبة ما تكمل لين تسحب أحد.</p>${snipeTimer(true)}${picker("snipe",others,true)}</div>`;
   if(st.adv&&(p==="night0"||p==="night"))return advNight(others,al);
   const stp=k=>st.step===k||st.step==="all";
   if(p==="night0"){
@@ -2266,12 +2419,12 @@ function actionView(){
   }
   if(p==="vote"){
     const mine=st.vote&&st.vote.cur===me.id,v=me.sel.vote;
-    const pk=mine?`<div class="panel">${picker("vote",others,true)}<p class="muted small">دوس الاسم وأكّد. بعد ما تأكّد صوتك ما يتغير.</p></div>`:v?`<p class="muted small" style="text-align:center">${v==="none"?"ما صوّتت على أحد ✓":`صوتك راح على <b>${esc(nm(v))}</b> ✓`}</p>`:"";
+    const pk=mine?`<div class="panel">${picker("vote",others,true)}</div>`:v?`<p class="muted small" style="text-align:center">${v==="none"?"ما صوّتت على أحد ✓":`صوتك راح على <b>${esc(nm(v))}</b> ✓`}</p>`:"";
     return voteStage({picker:pk});
   }
   if(p==="result"&&st.vote)return voteStage()+aliveList();
-  if(p==="day"&&st.online&&st.timer&&st.timer.pid===me.id)return`<button class="btn primary done-talk" data-a="act" data-k="done">خلصت كلامي</button>`;
-  if(p==="day")return copsPanel()+suspectPanel()+speakerCard();
+  if(p==="day"&&st.auto&&st.timer&&st.timer.pid===me.id)return talkQueue()+`<button class="btn primary done-talk" data-a="act" data-k="done">خلصت كلامي</button>`;
+  if(p==="day")return copsPanel()+talkQueue()+suspectPanel()+speakerCard();
   return aliveList();
 }
 /* --- الإعدادات المتقدمة: كل اللاعبين يمشون بنفس الشاشات بالليل --- */
@@ -2279,20 +2432,21 @@ function advNight(others,al){
   const me=st.me,todo=me.todo||[],task=todo[0];
   const box=(title,line,body)=>`<div class="panel advp"><h2>${title}</h2><p class="muted small">${line}</p>${body}</div>`;
   if(!task&&me.role==="cop")return queryBox(others);
-  if(!task)return`<div class="panel nightbox advwait"><div class="zz"><span class="leye"><i></i></span><span class="leye"><i></i></span><b>z</b><b>z</b><b>z</b></div><h2>انطر الصبح</h2><p class="muted small">خلصت اختيارك. خلك ماسك تلفونك لين يطلع الصبح.</p></div>`;
+  if(!task)return`<div class="panel nightbox advwait calmwait"><h2>انطر الصبح 🌙</h2></div>`;
   const lq=me.lastQuery,qLine=lq?`نتيجة تفتيشك: <b>${esc(nm(lq.id))}</b> طلع <b>${lq.mafia?"مافيا":"شعب"}</b>. احفظها.`:null;
-  if(task==="query")return box("تفتش عن منو؟",`باقي لك ${ar(me.queriesLeft)} من ${ar(me.queryMax)}. الجواب يطلع لك بعد ما تختار.`,picker("query",others)+camo("guess",1));
+  if(task==="query")return box("تفتش عن منو؟",`باقي لك ${ar(me.queriesLeft)} من ${ar(me.queryMax)}. الجواب يطلع لك بعد ما تختار.`,picker("query",others));
   if(task==="kill"){const dead=!isAlive(me.id),liveM=(me.team||[]).some(x=>x.id!==me.id&&isAlive(x.id)),deadM=(me.team||[]).some(x=>x.id!==me.id&&!isAlive(x.id));
     const line=dead?"أنت طالع، بس تقدر ترشح ويا ربعك. اختيار ربعك الحي هو اللي يمشي، واختيارك يمشي بس إذا هو ما اختار أحد."
       :deadM?"ربعك يشوفون اختيارك. اختيارك أنت والحيين هو اللي يمشي، وإذا ما اخترتوا ناخذ باختيار ربعكم الطالعين."
       :"ربعك يشوفون اختيارك، والأغلبية تفوز.";
     return box("منو تغتالون؟",line,picker("kill",al)+teamPicks()+mateCamo())}
-  if(task==="save")return box("منو تفزع له؟","تقدر تختار نفسك.",picker("save",al)+camo("guess",1));
+  if(task==="save")return box("منو تفزع له؟","تقدر تختار نفسك.",picker("save",al));
   if(task==="fake"&&me.fakesReady)return`<div class="panel advp">${mafiaIdCard()}${fakeResult()}</div>`;
   if(task==="fake"){const need=me.fakeNeed||1,done=me.fakesDone||[];
     return mafiaIdCard()+((me.fakeNo||[]).length?`<p class="announce" style="font-size:1rem">${me.fakeNo.map(x=>x===me.id?"أنت رفضت":esc(nm(x))+" رفض").join("، و")} يصير النصاب، اختاروا من جديد.</p>`:"")+box(need>1?`اختاروا النصاب رقم ${ar(Math.min(done.length+1,need))}`:"اختاروا النصاب بينكم","كل واحد يختار من ربعه، حتى نفسه. الأغلبية تفوز.",picker("fakecop",me.fakeCands||me.team.filter(t=>isAlive(t.id)&&!done.includes(t.id)).map(t=>t.id))+teamPicks()+mateCamo("fake"))}
-  if(task==="fguess")return box("منو تتوقع النصاب؟",qLine||"خمّن منو المافيا بيخلونه يسوي نفسه شريف. الصح يجيب لك نقطة.",picker("fguess",others)+camo("fguess"));
-  return box("منو تشك إنه مافيا؟",qLine||"تخمينك سري. الصح يجيب لك نقطة محقق تطلع بنهاية اللعبة.",picker("guess",others)+camo("guess"));
+  if(task==="guess"&&me.role==="cop"&&me.sel.query)return queryBox(others)+box("منو تشك إنه مافيا؟","اختار واحد وخلاص، بدون تأكيد. الصح يجيب لك نقطة محقق.",picker("guess",others));
+  if(task==="fguess")return box("منو تتوقع النصاب؟",qLine||"خمّن منو المافيا بيخلونه يسوي نفسه شريف. الصح يجيب لك نقطة.",picker("fguess",others));
+  return box("منو تشك إنه مافيا؟",qLine||"دوس على الاسم وخلاص. تخمينك سري، والصح يجيب لك نقطة محقق.",picker("guess",others));
 }
 // الليلة الأولى للمافيا: كرت كبير «أنت المافيا»، وبعد ما يتحدد النصاب يطلع لهم كبير ويأكدون إنهم عرفوه
 function mafiaIdCard(){
@@ -2303,8 +2457,8 @@ function fakeResult(){
   const me=st.me,L=me.fakeList||[],mine=L.includes(me.id),others=L.filter(f=>f!==me.id);
   const who=[mine?"<b>أنت</b>":"",...others.map(f=>`<b>${esc(nm(f))}</b>`)].filter(Boolean).join(" و");
   const tip=mine?(st.online?"بالنهار اسمك يطلع للكل مع الشرطة. سوّ نفسك الشريف وانتبه لا تنكشف 🤪":"بالنهار اسمك يطلع للكل مع الشرطة. سوّ نفسك الشريف 🤪"):"ساعدوه يقنع الشعب إنه الشريف.";
-  return`<div class="fakecard ${mine?"me":""}"><span class="lab">${mine?"دورك بين ربعك":L.length>1?"النصابين":"النصاب"}</span><span class="who">${mine&&L.length===1?"أنت النصاب 🤪":who}</span>${mine?`<span class="tip"><b>يعني أنت الشريف المزيف</b></span>`:`<span class="tip">${L.length>1?"هم":"هو"} الشريف المزيف</span>`}<span class="tip">${tip}</span>
-  ${me.fakeOk?`<span class="ok">✓ ${mine?"تمام، ننطر ربعك":"عرفت، ننطر ربعك"}</span>`:`<button class="btn primary" data-a="act" data-k="fakeok">${mine?"تمام، أنا النصاب ✓":"عرفت منو النصاب ✓"}</button>${mine&&me.canRefuse?`<button class="btn ghost" data-a="act" data-k="fakeno">لا، ما أبي أصير النصاب</button><span class="muted small">إذا رفضت، ترجعون تختارون النصاب من جديد بينكم.</span>`:""}`}</div>`;
+  return`<div class="fakecard ${mine?"me":""}"><span class="lab">${mine?"ربعك اختاروك":L.length>1?"النصابين":"النصاب"}</span><span class="who">${mine&&L.length===1?"أنت النصاب 🤪":who}</span>${mine?`<span class="tip"><b>يعني أنت الشريف المزيف</b></span>`:`<span class="tip">${L.length>1?"هم":"هو"} الشريف المزيف</span>`}<span class="tip">${tip}</span>
+  ${me.fakeOk?`<span class="ok">✓ ${mine?"تمام، ننطر ربعك":"عرفت، ننطر ربعك"}</span>`:`<button class="btn primary" data-a="act" data-k="fakeok">${mine?"تمام، أنا النصاب ✓":"عرفت منو النصاب ✓"}</button>${mine&&me.canRefuse?`<button class="btn ghost" data-a="act" data-k="fakeno">لا، ما أبي أصير النصاب</button><span class="muted small">إذا رفضت، ترجعون تختارون النصاب من جديد، وعادي يختارونك مرة ثانية.</span>`:""}`}</div>`;
 }
 // الصندوق اللي تحت على اليسار: نفس الشكل عند الكل
 function camo(kind,look){ // look: يطلع بس بدون ضغط (للي عنده دور)
@@ -2327,11 +2481,13 @@ function mateCamo(fake){
 // الشرطة تطلع للكل بالنهار: الشريف والنصاب، بدون ما يبين منو الحقيقي
 function copsPanel(){
   const c=(st.copsUp||[]).filter(isAlive);if(!c.length)return"";
-  return`<div class="panel copsup"><span class="lab">👮 الشرطة</span><div class="cnames">${c.map(i=>`<span>${esc(nm(i))}${st.me&&i===st.me.id?" (أنت)":""}</span>`).join("")}</div><span class="muted small">${c.length>1?"فيهم الشريف وفيهم النصاب، ومحد يدري منو الحقيقي.":"باقي واحد بس."}</span></div>`;
+  return`<div class="panel copsup"><span class="lab">👮 الشرطة</span><div class="cnames">${c.map(i=>`<span>${esc(nm(i))}${st.me&&i===st.me.id?" (أنت)":""}</span>`).join("")}</div></div>`;
 }
+let suspOpen=false;
 function suspectPanel(){
   const S=st.suspect;if(!st.adv||!S||!S.list.length)return"";
-  return`<div class="panel suspect"><h3>شك الشعب الليلة اللي طافت</h3><div class="sbars">${S.list.map(x=>`<div class="sb"><span class="nm">${esc(nm(x.id))}</span><span class="bar"><i style="width:${x.pct}%"></i></span><b>${ar(x.pct)}٪</b></div>`).join("")}</div><p class="muted small">من تخمينات الكل بالليل، ومحد يعرف منو خمّن منو.</p></div>`;
+  if(!suspOpen)return`<button class="panel suspect susp-card" data-a="susp" aria-expanded="false"><span class="sc-ic" aria-hidden="true">🕵️</span><span class="sc-t"><b>شكوك الشعب</b><span class="muted small">دوس وشوف منو يشكون فيه</span></span><span class="chev">⌄</span></button>`;
+  return`<div class="panel suspect"><button class="susp-head" data-a="susp" aria-expanded="true"><h3>شكوك الشعب</h3><span class="chev up">⌄</span></button><div class="sbars">${S.list.map(x=>`<div class="sb"><span class="nm">${esc(nm(x.id))}</span><span class="bar"><i style="width:${x.pct}%"></i></span><b>${ar(x.pct)}٪</b></div>`).join("")}</div><p class="muted small">من تخمينات الكل بالليل، ومحد يعرف منو خمّن منو.</p></div>`;
 }
 function detectivePanel(){
   const d=st.detectives||[];if(!st.adv&&!st.online)return"";
@@ -2351,7 +2507,7 @@ function speakerCard(){
   const k=t?t.id:null,fresh=k!==lastSpk;lastSpk=k;
   if(st.sniperPending)return`<div class="panel spk"><span class="lab">القناص يختار</span><span class="nm">${esc(nm(st.sniperPending))}</span><span class="muted small">يختار منو يسحب وياه. ${snipeTimer(false)}</span></div>`;
   return t?`<div class="panel spk ${fresh?"fresh":""}"><span class="lab">يسولف الحين</span><span class="nm">${esc(t.name)}</span><span class="dots"><i></i><i></i><i></i></span></div>`
-    :`<div class="panel spk idle"><span class="lab">النهار</span><span class="nm">${st.online?"ننطر شوي":"ننطر القاضي"}</span><span class="muted small">${st.online?"الدور الجاي بيطلع الحين.":"يختار منو يسولف."}</span></div>`;
+    :`<div class="panel spk idle"><span class="lab">النهار</span><span class="nm">${st.auto?"ننطر شوي":"ننطر القاضي"}</span><span class="muted small">${st.auto?"الدور الجاي بيطلع الحين.":"يختار منو يسولف."}</span></div>`;
 }
 /* تحت يسار: الشخص اللي اختاره ربعك (الأكثر اختياراً)، تضغط عليه وتصوّت معهم */
 let lastMate=null;
@@ -2398,7 +2554,8 @@ function winHero(){
 }
 function revealPanel(){
   const me=st.me&&st.me.id;
-  return`<div class="panel"><h2>أدوار الكل</h2><div class="reveal">${st.players.map((p,i)=>{const r=st.reveal[p.id],t=ROLE[r.role].team;return`<div class="mini ${t} ${p.alive?"":"out"} ${p.id===me?"me":""}" style="--d:${(.3+i*.28).toFixed(2)}s;animation-delay:${(.4+i*.12).toFixed(2)}s">${portrait(r.role,"bust")}<b>${esc(p.name)}${p.id===me?" (أنت)":""}</b><span class="chip ${t}">${ROLE[r.role].n}${r.fake?" · النصاب":""}</span></div>`}).join("")}</div></div>`;
+  const ord=["mafia","cop","doctor","sniper","citizen"],ps=[...st.players].sort((a,b)=>ord.indexOf(st.reveal[a.id].role)-ord.indexOf(st.reveal[b.id].role));
+  return`<div class="panel rtab"><h3>أدوار الكل</h3><div class="rt-rows">${ps.map(p=>{const r=st.reveal[p.id],t=ROLE[r.role].team;return`<div class="rt-r ${t} ${p.alive?"":"out"} ${p.id===me?"me":""}"><span class="n">${esc(p.name)}${p.id===me?" (أنت)":""}</span><span class="r">${ROLE[r.role].n.replace(" 👮","")}${r.fake?" · نصاب":""}</span></div>`}).join("")}</div></div>`;
 }
 function overView(){
   return winHero()+revealPanel()+bestPanel()+detectivePanel()+`<div class="panel">${st.online?(st.me&&st.me.host?`<button class="btn primary" data-a="cmd" data-c="newGame">لعبة جديدة بنفس الغرفة</button>`:`<p class="muted small">انطر المضيف يبدا لعبة جديدة.</p>`):`<p class="muted small">انطر القاضي يبدا لعبة جديدة.</p>`}</div>`;
@@ -2416,7 +2573,11 @@ document.addEventListener("click",e=>{
   else if(a==="acctBuy")acctBuy(id);
   else if(a==="acctOut"){acctOut();acctMsg="";view="home";render()}
   else if(a==="leave")leave();
-  else if(a==="guide")openGuide();
+  else if(a==="guide"){menuOpen=false;openGuide()}
+  else if(a==="susp"){suspOpen=!suspOpen;render()}
+  else if(a==="menu"){menuOpen=!menuOpen;render()}
+  else if(a==="plist"){plOpen=!plOpen;render()}
+  else if(a==="assist"){send({t:"assist",v:+b.dataset.v})}
   else if(a==="endDemo")endDemo("");
   else if(a==="share")shareRoom();
   else if(a==="demoOpen"){demoOpen=!demoOpen;render()}
