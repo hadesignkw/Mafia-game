@@ -210,3 +210,24 @@ body.calm :is(.ch .eyes,.ch .ceyes){animation:none!important} /* العيون م
 .rx-game-sound.in-top{position:static;width:36px;height:36px;opacity:1;flex:none;background:transparent;border:1px solid var(--line);color:inherit;box-shadow:none}
 .rx-game-sound.in-top svg{width:18px;height:18px}
 body[data-phase=day] .rx-game-sound.in-top{background:transparent;color:#302a21;border-color:var(--line)}
+
+/* ===== الاستقبال بالتلفون: الصورة تعبي الشاشة كاملة بدون حواف ولا زوايا، والأزرار تحت مرتبة ===== */
+@container (max-aspect-ratio: 3/4){
+  body.reception-mode .rx-stage{flex:none;width:max(100cqw,calc(100cqh * 941 / 2033));max-width:none;height:auto;border-radius:0;box-shadow:none}
+  body.reception-mode .rx-topbar{top:calc(100% - 100cqh + max(12px,env(safe-area-inset-top,0px)))}
+}
+body.reception-mode .rx-topbar a,body.reception-mode .rx-audio{min-height:40px;padding:0 16px;display:inline-flex;align-items:center;font:600 13px var(--body);border-radius:99px;box-shadow:0 4px 14px #0004}
+body.reception-mode .rx-footer{display:grid!important;grid-template-columns:1fr 1fr;gap:8px 10px;padding:12px 16px 14px!important;background:linear-gradient(#21180f,#160f0a)!important;border-top:1px solid #d2b38140}
+body.reception-mode .rx-footer .rx-who{grid-column:1/-1;font:500 13px/1.5 var(--body);color:#f3e4c8;opacity:.85}
+body.reception-mode .rx-footer .rx-open,body.reception-mode .rx-footer .lnk{width:100%;height:48px;min-height:0;margin:0;border-radius:14px;font:700 15px var(--body);display:flex;align-items:center;justify-content:center;padding:0 10px}
+body.reception-mode .rx-footer .lnk{border:1px solid #d2b38199;color:#f3e4c8;background:#ffffff0d;text-decoration:none}
+body.reception-mode .rx-footer>:nth-child(n+4){grid-column:1/-1}
+/* ترتيب الأصوات: حبوب صغيرة مرتبة */
+body .vtab .vt-rank>span{display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0;padding:0 12px;line-height:1;white-space:nowrap;font-size:.95rem}
+/* كرت رقم الغرفة: الخط يكبر ويصغر على قد الصورة نفسها (ما يركب على بعض بالشاشات العريضة) */
+body.reception-mode .rx-stage{container-type:inline-size}
+body.reception-mode .rx-room-title{font-size:clamp(15px,7.6cqw,34px)}
+body.reception-mode .rx-room-hint{font-size:clamp(10px,3.4cqw,16px);top:29%}
+body.reception-mode .rx-digits span{font-size:clamp(16px,8cqw,42px)}
+body.reception-mode .rx-submit{font-size:clamp(12px,4.6cqw,22px)!important}
+@media(min-width:700px){body.reception-mode .rx-footer{grid-template-columns:repeat(2,minmax(0,240px));justify-content:center}}

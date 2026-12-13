@@ -1074,7 +1074,9 @@ body .panel.susp-card{display:flex;flex-direction:row;align-items:center;gap:12p
 .assistbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .assistbar .ab-t{display:flex;flex-direction:column;gap:2px}
 .assistbar.on{border-color:color-mix(in srgb,var(--town) 55%,transparent)}
-.assist-set{align-items:flex-start}.assist-set>span{display:flex;flex-direction:column;gap:4px}.assist-set small{font-size:.8rem;line-height:1.5}
+body .stp.assist-set{display:flex;flex-direction:column;align-items:stretch;gap:12px}.assist-set>span{display:flex;flex-direction:column;gap:4px}.assist-set small{font-size:.85rem;line-height:1.6}
+body .assist-set .as-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+body .assist-set .as-seg .pick{white-space:nowrap;writing-mode:horizontal-tb;padding:12px;justify-content:center;width:auto;min-width:0}
 /* ===== شكل أهدى: شريط فوق بسطر واحد، خط أوضح، عداد كلام صغير ===== */
 body:not(.reception-mode) .top.bar1{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:10px 12px}
 .bar1 .b-who{display:flex;flex-direction:column;min-width:0;flex:1}
@@ -1165,21 +1167,31 @@ body .grid .pick.hasav .pav{width:24px;height:24px;font-size:.8rem}
 .fx-out.voteout .big{text-shadow:0 4px 24px #000,0 0 2px #000;animation:slam .5s .45s cubic-bezier(.2,1.6,.4,1) both}
 .fx-out.voteout .cname{font-size:1.5rem;font-weight:800;text-shadow:0 2px 12px #000;animation:fxin .4s .9s both}
 .fx-out.voteout .vcount{text-shadow:0 2px 12px #000}
+/* ===== صفحة «غرفة جديدة»: خيارات مرتبة ككروت ===== */
+.cm-back{align-self:flex-start;background:none;border:0;color:var(--fg);font:600 15px var(--body);padding:8px 2px;cursor:pointer;opacity:.85}
+.cm-head h1{font-size:2rem;margin:0}.cm-head p{margin:4px 0 0}
+.cm-list{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.cm-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 70%,transparent);color:var(--fg);font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.cm-opt .cm-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;background:#ffffff10}
+.cm-opt .cm-t{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.cm-opt .cm-t b{font-size:1.08rem}.cm-opt .cm-t small{color:var(--muted);font-size:.86rem;line-height:1.5}
+.cm-opt .cm-dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);position:relative}
+.cm-opt.on{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 14%,transparent)}
+.cm-opt.on .cm-dot{border-color:var(--brass)}.cm-opt.on .cm-dot::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--brass)}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ديوان المدلل">
-<meta property="og:title" content="ديوان المدلل">
+<meta property="og:title" content="المافيا · ديوان المدلل">
 <meta property="og:description" content="القاضي فتح الغرفة. ادخل واكتشف منو المافيا بينكم.">
 <meta property="og:url" content="https://ha-games.habeeb3.workers.dev/mafia/">
-<meta property="og:image" content="https://ha-games.habeeb3.workers.dev/og.jpg?v=3">
+<meta property="og:image" content="https://ha-games.habeeb3.workers.dev/mafia/og-mafia.jpg?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_KW">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://ha-games.habeeb3.workers.dev/og.jpg?v=3">
+<meta name="twitter:image" content="https://ha-games.habeeb3.workers.dev/mafia/og-mafia.jpg?v=1">
 <link rel="stylesheet" href="/mafia/theme/reception.css?v=2">
 <script src="/mafia/theme/reception.js"></script>
-<link rel="stylesheet" href="/mafia/theme/live.css">
+<link rel="stylesheet" href="/mafia/theme/live.css?v=3">
 <link rel="stylesheet" href="/theme/enter.css?v=1">
 <link rel="stylesheet" href="/mafia/theme/motion.css?v=1">
 <script src="/mafia/theme/motion.js?v=1"></script>
@@ -1792,7 +1804,7 @@ const ART_DONE=new Set();function artWarm(list){list.forEach(n=>{if(ART_DONE.has
 artWarm([`reception-${RX_V}`]);
 {const later=()=>artWarm([`welcome-${RX_V}`,`wrong-${RX_V}`,"room","farm-night","farm-day"]);const idle=window.requestIdleCallback||(f=>setTimeout(f,600));
  if(document.readyState==="complete")idle(later,{timeout:2500});else addEventListener("load",()=>idle(later,{timeout:2500}),{once:true})}
-function receptionMarkup(){return `<section class="rx-shell" data-state="idle" aria-label="استقبال غرفة المافيا"><div class="rx-stage"><img class="rx-art" src="${RX_ASSETS.scene}" width="941" height="2033" alt="استقبال المافيا، الشريف يطمن الشعب والدكتور عند الباب"><img class="rx-reaction" alt="" aria-hidden="true"><div class="rx-light" aria-hidden="true"></div><div class="rx-fog" aria-hidden="true"></div><div class="rx-vignette" aria-hidden="true"></div><div class="rx-topbar"><a href="/games/">→ كل الألعاب</a><button type="button" class="rx-audio" aria-pressed="false">تشغيل الصوت</button></div><form class="rx-form" id="joinF" novalidate><span class="rx-room-title">رقم الغرفة</span><span class="rx-room-hint">اكتب الرقم وحياك بالدوانية</span><label class="rx-code"><span class="rx-digits" aria-hidden="true"><span></span><span></span><span></span><span></span></span><input class="rx-input" id="codeIn" aria-label="رقم الغرفة، أربعة أرقام" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9٠-٩۰-۹]{4}"></label><button class="rx-submit" type="submit" aria-label="دخول">دخول</button></form><span class="rx-ledger" aria-hidden="true"></span><div class="rx-live" role="status" aria-live="polite" aria-atomic="true"></div><div class="rx-flash" aria-hidden="true"></div><span class="rx-pen" aria-hidden="true"></span><div class="rx-doorway" aria-hidden="true"></div></div></section>`}
+function receptionMarkup(){return `<section class="rx-shell" data-state="idle" aria-label="استقبال غرفة المافيا"><div class="rx-stage"><img class="rx-art" src="${RX_ASSETS.scene}" width="941" height="2033" alt="استقبال المافيا، الشريف يطمن الشعب والدكتور عند الباب"><img class="rx-reaction" alt="" aria-hidden="true"><div class="rx-light" aria-hidden="true"></div><div class="rx-fog" aria-hidden="true"></div><div class="rx-vignette" aria-hidden="true"></div><div class="rx-topbar"><a href="/games/">→ كل الألعاب</a><button type="button" class="rx-audio" aria-pressed="false">تشغيل الصوت</button></div><form class="rx-form" id="joinF" novalidate><span class="rx-room-title">رقم الغرفة</span><span class="rx-room-hint">اكتب الرقم وحياك بالديوانية</span><label class="rx-code"><span class="rx-digits" aria-hidden="true"><span></span><span></span><span></span><span></span></span><input class="rx-input" id="codeIn" aria-label="رقم الغرفة، أربعة أرقام" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9٠-٩۰-۹]{4}"></label><button class="rx-submit" type="submit" aria-label="دخول">دخول</button></form><span class="rx-ledger" aria-hidden="true"></span><div class="rx-live" role="status" aria-live="polite" aria-atomic="true"></div><div class="rx-flash" aria-hidden="true"></div><span class="rx-pen" aria-hidden="true"></span><div class="rx-doorway" aria-hidden="true"></div></div></section>`}
 let reception=null,receptionAudio=null,gameAudioButton=null;
 // بعد تفعيل الحسابات: اللي مو داخل يشوف تسجيل الدخول وجرّب اللعبة بس، واللي داخل يشوف اسمه ورصيده وأنشئ غرفة
 function homeViewPaid(){
@@ -1803,13 +1815,12 @@ function homeViewPaid(){
 }
 // جرّب اللعبة: تاخذ مكان رقم الغرفة، وفوقها رجوع
 function rxDemo(h){if(!demoOpen)return h;return h.replace('<form class="rx-form"',`<div class="rx-try" role="region" aria-label="جرّب اللعبة"><button type="button" class="rx-back" data-a="demoOpen">→ رجوع</button><div class="demo-intro"><b>شلون تمشي اللعبة؟</b><span>هالتجربة تبين لك اللعبة من منظور كل لاعب: تتنقل بين شاشة القاضي وشاشة كل لاعب، وتختار بدالهم بنفسك.</span><span>تفيدك إذا بتدير اللعبة كقاضي، أو تبي تاخذ فكرة عنها وشلون تمشي قبل لا تلعب مع الربع. اللاعبين وهميين، والتجربة مجانية.</span></div><div class="rx-demo-row"><select id="demoN" aria-label="عدد اللاعبين">${[6,7,8,9,10,11,12,13,14,15].map(n=>`<option value="${n}" ${n===8?"selected":""}>${n} لاعبين، ${2+Math.floor((n-6)/4)} مافيا</option>`).join("")}</select><button class="rx-go" data-a="demo" ${busy?"disabled":""}>ابدا التجربة</button></div></div><form style="display:none" class="rx-form"`)}
-function createView(){return`<div><h1>غرفة جديدة</h1>${billing()?`<p class="muted">رصيدك ${ar(acctMe?acctMe.credits:0)} ${acctMe&&acctMe.credits===1?"لعبة":"ألعاب"}. تنخصم لعبة وحدة لما تبدون اللعبة، مو الحين.</p>`:""}</div>
+function createView(){return`<button class="cm-back" data-a="acctBack">→ رجوع</button><div class="cm-head"><h1>غرفة جديدة</h1><p class="muted">اختار شلون تبون تلعبون</p>${billing()?`<p class="muted">رصيدك ${ar(acctMe?acctMe.credits:0)} ${acctMe&&acctMe.credits===1?"لعبة":"ألعاب"}. تنخصم لعبة وحدة لما تبدون اللعبة، مو الحين.</p>`:""}</div>
   <div class="panel">${homeErr?`<p class="err small" role="alert">${esc(homeErr)}</p>`:""}
-    ${(()=>{const m=onlineCreate?"online":autoCreate?"auto":"judge";const o=(k,t,d)=>`<button class="lnk onl-t ${m===k?"on":""}" data-a="createMode" data-v="${k}" role="radio" aria-checked="${m===k}" style="align-self:flex-start"><span class="onl-box">${m===k?"✓":""}</span><span>${t}<br><small class="muted">${d}</small></span></button>`;
-      return o("judge","أنا القاضي","تجتمعون بمكان واحد، وأنت تدير اللعبة من تلفونك.")+o("auto","قاضي آلي","تجتمعون بمكان واحد، وأنت تلعب ويانا، واللعبة تمشي بروحها.")+o("online","أون لاين","كل واحد يلعب من تلفونه وهو بمكانه، بالصوت.")})()}
-    <button class="btn primary" data-a="create" ${busy?"disabled":""}>${busy?"نفتح الغرفة…":onlineCreate?"افتح غرفة أون لاين":autoCreate?"افتح غرفة بقاضي آلي":"افتح غرفة للقاضي"}</button></div>
-  <button class="btn ghost" data-a="acctBack">رجوع</button>`}
-function homeView(){if(billing())return homeViewPaid();return rxDemo(receptionMarkup())+`${homeErr?`<p class="rx-error" role="alert">${esc(homeErr)}</p>`:""}<div class="rx-footer"><p class="rx-who">عندك رقم من القاضي؟ اكتبه فوق وادخل. <b>أنت القاضي؟</b></p><button class="rx-open" data-a="createOpen">افتح غرفة</button><button class="lnk" data-a="demoOpen" aria-expanded="${demoOpen}">جرّب اللعبة</button>${billing()?`<button class="lnk" data-a="acctOpen">${acctMe?`حسابي · ${ar(acctMe.credits)} ${acctMe.credits===1?"لعبة":"ألعاب"}`:"تسجيل الدخول"}</button>`:""}</div>`}
+    ${(()=>{const m=onlineCreate?"online":autoCreate?"auto":"judge";const o=(k,ic,t,d)=>`<button class="cm-opt ${m===k?"on":""}" data-a="createMode" data-v="${k}" role="radio" aria-checked="${m===k}"><span class="cm-ic" aria-hidden="true">${ic}</span><span class="cm-t"><b>${t}</b><small>${d}</small></span><span class="cm-dot" aria-hidden="true"></span></button>`;
+      return `<div class="cm-list" role="radiogroup" aria-label="نوع الغرفة">`+o("judge","⚖️","أنا القاضي","تجتمعون بمكان واحد، وأنت تدير اللعبة من تلفونك.")+o("auto","🤖","قاضي آلي","تجتمعون بمكان واحد، وتلعب ويانا، واللعبة تمشي بروحها.")+o("online","🌐","أون لاين","كل واحد يلعب من تلفونه وهو بمكانه، بالصوت.")+`</div>`})()}
+    <button class="btn primary" data-a="create" ${busy?"disabled":""}>${busy?"نفتح الغرفة…":onlineCreate?"افتح غرفة أون لاين":autoCreate?"افتح غرفة بقاضي آلي":"افتح غرفة للقاضي"}</button></div>`}
+function homeView(){if(billing())return homeViewPaid();return rxDemo(receptionMarkup())+`${homeErr?`<p class="rx-error" role="alert">${esc(homeErr)}</p>`:""}<div class="rx-footer"><p class="rx-who">عندك رقم من القاضي؟ اكتبه فوق وادخل</p><button class="rx-open" data-a="createOpen">افتح غرفة</button><button class="lnk" data-a="demoOpen" aria-expanded="${demoOpen}">جرّب اللعبة</button>${billing()?`<button class="lnk" data-a="acctOpen">${acctMe?`حسابي · ${ar(acctMe.credits)} ${acctMe.credits===1?"لعبة":"ألعاب"}`:"تسجيل الدخول"}</button>`:""}</div>`}
 function syncReception(){
  const home=view==='home';document.body.classList.toggle('reception-mode',home);
  const root=document.querySelector('.rx-shell');
@@ -2144,7 +2155,7 @@ function settingsPanel(){
   return`<div class="panel"><h3>الإعدادات</h3><div class="seg"><button class="pick ${cu?"":"on"}" data-a="set" data-k="mode" data-v="default">افتراضي</button><button class="pick ${cu?"on":""}" data-a="set" data-k="mode" data-v="custom">مخصص</button></div>
   ${cu?step("cap",cap,"عدد اللاعبين","",cap>capMin?cap-1:null,cap<30?cap+1:null)+step("mafia",mf,"عدد المافيا","",mf>1?mf-1:null,room?mf+1:null)+step("cops",cops,"عدد الشرطة (الشريف)","",cops>1?cops-1:null,room?cops+1:null)+step("docs",docs,"عدد الدكاترة","",docs>1?docs-1:null,room?docs+1:null)+step("talk",c.talk,"وقت كل واحد يتكلم"," ثانية",c.talk>10?c.talk-10:null,c.talk<300?c.talk+10:null)+`<p class="muted small">أول ${ar(cap)} يدخلون، واللي بعدهم يطلع له "العدد اكتمل". النصابين بعدد الشرطة${cops>mf?` (بس ما يزيدون عن المافيا، فبيكونون ${ar(mf)})`:""}، والباقين فداوية مع القناص.</p>`
   :`<p class="muted small">المافيا حسب عدد اللاعبين${J.mafiaNext?` (الحين ${ar(J.mafiaNext)})`:""}، وكل واحد يتكلم ${ar(st.local?60:40)} ثانية.</p>`}
-  ${st.judge?`<div class="sep"></div><div class="stp assist-set"><span>القاضي المساعد 🤖<small class="muted">القاضي الآلي يمشي اللعبة (الدور والوقت والليل والتصويت)، وأنت تشوف الأدوار وتقدر توقفه وتمسكها بيدك متى ما تبي.</small></span><div class="seg"><button class="pick ${c.assist?"":"on"}" data-a="set" data-k="assist" data-v="0">لا</button><button class="pick ${c.assist?"on":""}" data-a="set" data-k="assist" data-v="1">إيه</button></div></div>`:""}</div>`;
+  ${st.judge?`<div class="stp assist-set"><span>القاضي المساعد 🤖<small class="muted">القاضي الآلي يمشي اللعبة (الدور والوقت والليل والتصويت)، وأنت تشوف الأدوار وتقدر توقفه وتمسكها بيدك متى ما تبي.</small></span><div class="seg as-seg"><button class="pick ${c.assist?"":"on"}" data-a="set" data-k="assist" data-v="0">لا</button><button class="pick ${c.assist?"on":""}" data-a="set" data-k="assist" data-v="1">إيه، شغّله</button></div></div>`:""}</div>`;
 }
 /* القاضي المساعد: القاضي يشوف إذا القاضي الآلي شغال ويوقفه أو يرجعه */
 function assistBar(){
