@@ -80,14 +80,8 @@ button{font:inherit;font-weight:700;font-size:16px;width:100%;margin-top:12px;pa
 </head>
 <body>
 <main>
-  <section id="login">
-    <h1>الإدارة</h1>
-    <p class="sub">اكتب الرقم السري</p>
-    <form class="box" id="f">
-      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" autofocus>
-      <button>دخول</button>
-      <div class="err" id="err"></div>
-    </form>
+  <section id="login" class="hide">
+    <div class="empty" style="padding-top:30vh">الصفحة مو موجودة</div>
   </section>
 
   <section id="dash" class="hide">
@@ -100,7 +94,7 @@ button{font:inherit;font-weight:700;font-size:16px;width:100%;margin-top:12px;pa
     </div>
     <div id="list"></div>
     <div id="det" class="hide"></div>
-    <div class="foot"><span>يتحدث كل 5 ثواني</span><a href="#" id="out">طلوع</a></div>
+    <div class="foot"><span>يتحدث كل 5 ثواني</span></div>
   </section>
 </main>
 <script>
@@ -109,8 +103,8 @@ const ROLE = { mafia: "مافيا", cop: "الشريف 👮", doctor: "الدك�
 let openCode = null;
 const WIN = { town: "فاز الشعب", mafia: "فازت المافيا" };
 const $ = (id) => document.getElementById(id);
-let pin = "", timer = null;
-try { pin = sessionStorage.getItem("ap") || ""; } catch {}
+let timer = null;
+const pin = new URLSearchParams(location.search).get("k") || "";
 
 const ago = (t) => {
   const s = Math.max(0, Math.round((Date.now() - t) / 1000));
@@ -124,12 +118,11 @@ const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 async function load() {
   let r;
   try {
-    r = await fetch("/api/admin/live", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin }) });
+    r = await fetch("/api/admin/live", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: pin }) });
   } catch { $("upd").textContent = "ما قدرت أتصل، بجرب مرة ثانية…"; return; }
-  if (r.status === 401 || r.status === 429) { logout(r.status === 429 ? "محاولات واجد، جرّب بعد شوي." : "الرقم السري غلط."); return; }
+  if (r.status === 404 || r.status === 429) { logout(); return; }
   if (!r.ok) { $("upd").textContent = "صار خطأ، بجرب مرة ثانية…"; return; }
   const d = await r.json();
-  try { sessionStorage.setItem("ap", pin); } catch {}
   $("login").classList.add("hide"); $("dash").classList.remove("hide");
   if (openCode) return loadRoom();
   render(d.rooms || []);
@@ -139,8 +132,8 @@ async function load() {
 
 async function loadRoom() {
   let r;
-  try { r = await fetch("/api/admin/live?code=" + encodeURIComponent(openCode), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin }) }); } catch { return; }
-  if (r.status === 401) return logout("الرقم السري غلط.");
+  try { r = await fetch("/api/admin/live?code=" + encodeURIComponent(openCode), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: pin }) }); } catch { return; }
+  if (r.status === 404) return logout();
   if (!r.ok) return;
   const d = await r.json();
   $("upd").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("en-GB");
@@ -233,17 +226,13 @@ function render(rooms) {
   }).join("");
 }
 
-function logout(msg) {
-  pin = ""; try { sessionStorage.removeItem("ap"); } catch {}
+function logout() {
   if (timer) { clearInterval(timer); timer = null; }
   $("dash").classList.add("hide"); $("login").classList.remove("hide");
-  $("err").textContent = msg || ""; $("pin").value = "";
 }
 
-$("f").addEventListener("submit", (e) => { e.preventDefault(); pin = $("pin").value.trim(); if (!pin) return; $("err").textContent = ""; load(); });
-$("out").addEventListener("click", (e) => { e.preventDefault(); logout(""); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && pin && timer) load(); });
-if (pin) load();
+if (pin) load(); else logout();
 </script>
 </body>
 </html>

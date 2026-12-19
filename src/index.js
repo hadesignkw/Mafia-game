@@ -195,11 +195,12 @@ export default {
       if (req.headers.get("Upgrade") !== "websocket") return new Response("websocket only", { status: 426 });
       return env.PARL.get(env.PARL.idFromName(code)).fetch(req);
     }
-    // صفحة الأدمن: الغرف الشغالة الحين. تشتغل بس إذا فيه رقم سري ADMIN_PIN بكلاودفلير
+    // صفحة الأدمن: الغرف الشغالة الحين. تفتح بس بالرابط السري (مفتاح ADMIN_LINK بكلاودفلير، ٢٠ حرف أو أكثر)
     if (url.pathname === "/api/admin/live" && req.method === "POST") {
-      if (tooMany(req, "admin", 10, 10 * 60e3)) return slow();
-      let pin = ""; try { pin = String((await req.json()).pin || ""); } catch {}
-      if (!env.ADMIN_PIN || !pin || !same(await sha(pin), await sha(env.ADMIN_PIN))) return json({ error: "الرقم السري غلط" }, 401);
+      const fb = HITS.get("adminbad|" + (req.headers.get("cf-connecting-ip") || "local"));
+      if (fb && fb.n >= 10 && Date.now() - fb.t < 10 * 60e3) return slow(); // ١٠ محاولات غلط خلال ١٠ دقايق
+      let k = ""; try { k = String((await req.json()).k || ""); } catch {}
+      if (!env.ADMIN_LINK || String(env.ADMIN_LINK).length < 20 || !k || !same(await sha(k), await sha(env.ADMIN_LINK))) { tooMany(req, "adminbad", 10, 10 * 60e3); return json({ error: "not found" }, 404); }
       const code = String(url.searchParams.get("code") || "");
       if (code) { // تفاصيل غرفة وحدة: الأسماء والأدوار وكل شي
         if (!/^\d{4,6}$/.test(code)) return json({ error: "رقم غلط" }, 400);
