@@ -1,7 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
 import { Parl } from "./parl.js";
 import { Acct, PACKS, hashPass, sha, same, rand, cleanEmail, okEmail, cleanName } from "./acct.js";
-export { Parl, Acct };
+import { Live } from "./live.js";
+export { Parl, Acct, Live };
 
 /* =========== قوانين اللعبة =========== */
 const ROLE_N = {
@@ -57,6 +58,7 @@ const clean = (v, max) => String(v || "").normalize("NFKC").replace(INVIS, "").t
 // مطفي إلا إذا BILLING = "on". وهو مطفي، اللعبة مجانية مثل قبل
 const billingOn = (env) => env.BILLING === "on";
 const acctStub = (env) => env.ACCT.get(env.ACCT.idFromName("main"));
+const liveStub = (env) => env.LIVE.get(env.LIVE.idFromName("main"));
 const bearer = (req) => (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
 // بوابة الدفع: للحين ما فيه بوابة. لما نختار وحدة (ماي فاتورة، تاب...) نركّبها هني
 const PAY_PROVIDER = null;
@@ -193,6 +195,13 @@ export default {
       if (req.headers.get("Upgrade") !== "websocket") return new Response("websocket only", { status: 426 });
       return env.PARL.get(env.PARL.idFromName(code)).fetch(req);
     }
+    // صفحة الأدمن: الغرف الشغالة الحين. تشتغل بس إذا فيه رقم سري ADMIN_PIN بكلاودفلير
+    if (url.pathname === "/api/admin/live" && req.method === "POST") {
+      if (tooMany(req, "admin", 10, 10 * 60e3)) return slow();
+      let pin = ""; try { pin = String((await req.json()).pin || ""); } catch {}
+      if (!env.ADMIN_PIN || !pin || !same(await sha(pin), await sha(env.ADMIN_PIN))) return json({ error: "الرقم السري غلط" }, 401);
+      return json({ now: Date.now(), rooms: await liveStub(env).list() });
+    }
     if (url.pathname.startsWith("/api/")) return json({ error: "not found" }, 404);
     return env.ASSETS.fetch(req);
   },
@@ -228,7 +237,7 @@ export class Room extends DurableObject {
       this.s.lobby.push(pid);
       players.push({ id: pid, name, token });
     }
-    await this.save();
+    await this.save(); this.report();
     // غرفة محد دخلها خلال نص ساعة تنمسح، عشان الأرقام ما تخلص
     await this.ctx.storage.setAlarm(Date.now() + EMPTY_TTL);
     // الأون لاين ما فيها قاضي: نعطي اللي فتحها مفتاح المضيف بس، عشان ما يشوف أدوار أحد
@@ -238,7 +247,7 @@ export class Room extends DurableObject {
   async alarm() {
     // غرفة فاضية: ما دخلها أحد وما فيها أحد متصل
     if (this.s && !Object.keys(this.s.players).length && !this.ctx.getWebSockets().length && Date.now() - this.s.createdAt >= EMPTY_TTL - 1000) {
-      this.s = null; await this.ctx.storage.deleteAll(); return;
+      this.report(true); this.s = null; await this.ctx.storage.deleteAll(); return;
     }
     // المضيف منقطع من ٥ دقايق واللعبة واقفة: نسكر الغرفة (وما ينخصم شي لأن اللعبة ما بدت)
     if (this.s && this.s.online && this.s.hostIdleSince && !this.hostOn() && Date.now() >= this.s.hostIdleSince + HOST_GRACE - 500) {
@@ -267,11 +276,37 @@ export class Room extends DurableObject {
       return;
     }
     for (const ws of this.ctx.getWebSockets()) try { ws.close(4000, "expired"); } catch {}
+    this.report(true);
     this.s = null;
     await this.ctx.storage.deleteAll();
   }
 
   async save() { this.s.touched = Date.now(); await this.ctx.storage.put("s", this.s); }
+  // صفحة الأدمن: نبلّغ بحالة الغرفة (بس إذا تغيرت) — بدون أدوار ولا أي سر
+  report(gone = false) {
+    try {
+      const s = this.s, code = (s && s.code) || this.lastCode;
+      if (!code || !this.env.LIVE) return;
+      this.lastCode = code;
+      let info = null;
+      if (!gone && s) {
+        const socks = this.ctx.getWebSockets().filter((w) => w !== this.closingWs).map((w) => w.deserializeAttachment() || {});
+        const ids = s.phase === "lobby" ? s.lobby : s.order;
+        info = {
+          phase: s.phase, round: s.round || 0, players: ids.length,
+          alive: s.phase === "lobby" ? ids.length : ids.filter((i) => s.alive[i]).length,
+          connected: socks.filter((a) => a.pid || a.judge).length,
+          mode: s.online ? (s.local ? "قاضي آلي" : "أون لاين") : (s.assist && s.assistOn ? "قاضي + مساعد" : "قاضي"),
+          demo: !!s.demo, createdAt: s.createdAt, winner: s.phase === "over" ? s.winner || null : null,
+        };
+      }
+      const key = JSON.stringify(info);
+      if (key === this.lastRep) return;
+      this.lastRep = key;
+      const p = this.env.LIVE.get(this.env.LIVE.idFromName("main")).put(code, info).catch(() => { this.lastRep = null; });
+      if (this.ctx.waitUntil) this.ctx.waitUntil(p);
+    } catch (e) { console.log("report", e && e.stack); }
+  }
   // المنبه: وقت الخطوة الجاية بالأون لاين، وإلا وقت مسح الغرفة
   // متفرج ما لقى مكان باللعبة الجاية: نعلمه ونفصله
   dropFull(id) { for (const w of this.ctx.getWebSockets()) if ((w.deserializeAttachment() || {}).pid === id) { this.send(w, { t: "gone", text: "العدد اكتمل باللعبة الجديدة، ما لقينا لك مكان." }); w.serializeAttachment({}); } }
@@ -373,6 +408,7 @@ export class Room extends DurableObject {
   }
   async closeRoom(text) {
     for (const w of this.ctx.getWebSockets()) { this.send(w, { t: "gone", text }); try { w.close(1000, "closed"); } catch {} }
+    this.report(true);
     this.s = null;
     await this.ctx.storage.deleteAll();
   }
@@ -391,6 +427,7 @@ export class Room extends DurableObject {
 
   broadcast(skip) {
     if (!this.s) return;
+    this.closingWs = skip; this.report(); this.closingWs = null;
     const on = this.onlineSet(skip);
     for (const w of this.ctx.getWebSockets()) {
       if (w === skip) continue;

@@ -21,3 +21,7 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /theme/farm-night.webp
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

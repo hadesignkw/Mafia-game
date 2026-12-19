@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0e0b09">
+<title>الإدارة</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/noir.css">
+<style>
+:root{--ink:#0e0b09;--card:#1a1512;--line:#2c241e;--paper:#efe3c8;--dim:#a89c86;--ok:#5fbf7f;--acc:#9fb8d6;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:"Readex Pro",Tahoma,sans-serif;line-height:1.6;-webkit-tap-highlight-color:transparent}
+main{max-width:620px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px))}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--dim);font-size:14px;margin:0 0 20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+input{width:100%;font:inherit;font-size:20px;text-align:center;letter-spacing:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#120e0c;color:var(--paper);outline:none}
+input:focus{border-color:var(--acc)}
+button{font:inherit;font-weight:700;font-size:16px;width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:var(--acc);color:#0e0b09;cursor:pointer}
+.err{color:#e07a6f;font-size:14px;min-height:22px;margin-top:8px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px}
+.stat span{color:var(--dim);font-size:13px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.room.off{opacity:.55}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.code{font-size:20px;font-weight:700;letter-spacing:2px}
+.tag{font-size:13px;padding:2px 10px;border-radius:99px;background:#241d18;color:var(--dim)}
+.tag.live{background:rgba(95,191,127,.15);color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:15px}
+.row span{color:var(--dim)}
+.empty{text-align:center;color:var(--dim);padding:30px 0}
+.foot{display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:6px}
+.foot a{color:var(--dim)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+  <section id="login">
+    <h1>الإدارة</h1>
+    <p class="sub">اكتب الرقم السري</p>
+    <form class="box" id="f">
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" autofocus>
+      <button>دخول</button>
+      <div class="err" id="err"></div>
+    </form>
+  </section>
+
+  <section id="dash" class="hide">
+    <h1>الغرف الحين</h1>
+    <p class="sub" id="upd">…</p>
+    <div class="stats">
+      <div class="stat"><b id="sLive">0</b><span>غرف فيها ناس</span></div>
+      <div class="stat"><b id="sPlay">0</b><span>متصلين</span></div>
+      <div class="stat"><b id="sGame">0</b><span>ألعاب شغالة</span></div>
+    </div>
+    <div id="list"></div>
+    <div class="foot"><span>يتحدث كل 10 ثواني</span><a href="#" id="out">طلوع</a></div>
+  </section>
+</main>
+<script>
+const PH = { lobby: "ينطرون باللوبي", deal: "توزيع الأوراق", night0: "الليلة الأولى", night: "ليل", day: "نهار", vote: "تصويت", result: "نتيجة التصويت", over: "اللعبة خلصت" };
+const WIN = { town: "فاز الشعب", mafia: "فازت المافيا" };
+const $ = (id) => document.getElementById(id);
+let pin = "", timer = null;
+try { pin = sessionStorage.getItem("ap") || ""; } catch {}
+
+const ago = (t) => {
+  const s = Math.max(0, Math.round((Date.now() - t) / 1000));
+  if (s < 60) return "قبل " + s + " ثانية";
+  const m = Math.round(s / 60);
+  if (m < 60) return "قبل " + m + " دقيقة";
+  return "قبل " + Math.round(m / 60) + " ساعة";
+};
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function load() {
+  let r;
+  try {
+    r = await fetch("/api/admin/live", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin }) });
+  } catch { $("upd").textContent = "ما قدرت أتصل، بجرب مرة ثانية…"; return; }
+  if (r.status === 401 || r.status === 429) { logout(r.status === 429 ? "محاولات واجد، جرّب بعد شوي." : "الرقم السري غلط."); return; }
+  if (!r.ok) { $("upd").textContent = "صار خطأ، بجرب مرة ثانية…"; return; }
+  const d = await r.json();
+  try { sessionStorage.setItem("ap", pin); } catch {}
+  $("login").classList.add("hide"); $("dash").classList.remove("hide");
+  render(d.rooms || []);
+  $("upd").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("en-GB");
+  if (!timer) timer = setInterval(load, 10000);
+}
+
+function render(rooms) {
+  const live = rooms.filter((x) => x.connected > 0);
+  $("sLive").textContent = live.length;
+  $("sPlay").textContent = live.reduce((a, x) => a + x.connected, 0);
+  $("sGame").textContent = live.filter((x) => x.phase !== "lobby" && x.phase !== "over").length;
+  if (!rooms.length) { $("list").innerHTML = '<div class="empty">ما في ولا غرفة مفتوحة الحين</div>'; return; }
+  $("list").innerHTML = rooms.map((x) => {
+    const on = x.connected > 0;
+    const ph = PH[x.phase] || x.phase;
+    const state = x.phase === "over" && x.winner ? ph + " · " + (WIN[x.winner] || "") : (x.phase === "night" || x.phase === "day" || x.phase === "vote" || x.phase === "result") && x.round ? ph + " · جولة " + x.round : ph;
+    return '<div class="room' + (on ? "" : " off") + '">' +
+      '<div class="top"><span class="code">' + esc(x.code) + '</span><span class="tag' + (on ? " live" : "") + '">' + (on ? "شغالة" : "محد متصل") + "</span></div>" +
+      '<div class="row"><div><span>الحالة: </span>' + esc(state) + "</div><div><span>النوع: </span>" + esc(x.mode) + (x.demo ? " (تجربة)" : "") + "</div></div>" +
+      '<div class="row"><div><span>اللاعبين: </span>' + x.players + (x.phase !== "lobby" ? " (عايشين " + x.alive + ")" : "") + "</div><div><span>متصلين: </span>" + x.connected + "</div></div>" +
+      '<div class="row"><div><span>آخر حركة: </span>' + ago(x.at) + "</div><div><span>انفتحت: </span>" + (x.createdAt ? ago(x.createdAt) : "—") + "</div></div>" +
+      "</div>";
+  }).join("");
+}
+
+function logout(msg) {
+  pin = ""; try { sessionStorage.removeItem("ap"); } catch {}
+  if (timer) { clearInterval(timer); timer = null; }
+  $("dash").classList.add("hide"); $("login").classList.remove("hide");
+  $("err").textContent = msg || ""; $("pin").value = "";
+}
+
+$("f").addEventListener("submit", (e) => { e.preventDefault(); pin = $("pin").value.trim(); if (!pin) return; $("err").textContent = ""; load(); });
+$("out").addEventListener("click", (e) => { e.preventDefault(); logout(""); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && pin && timer) load(); });
+if (pin) load();
+</script>
+</body>
+</html>
