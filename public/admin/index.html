@@ -36,6 +36,46 @@ button{font:inherit;font-weight:700;font-size:16px;width:100%;margin-top:12px;pa
 .foot{display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:6px}
 .foot a{color:var(--dim)}
 .hide{display:none}
+.room{cursor:pointer}
+.back{background:none;border:0;color:var(--acc);font:inherit;font-size:15px;padding:0;margin:0 0 12px;width:auto;cursor:pointer}
+.sec{margin:18px 0 8px;font-size:15px;color:var(--dim)}
+.pl{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.pl:last-child{border-bottom:0}
+.pl.dead{opacity:.45}
+.pl.dead .nm{text-decoration:line-through}
+.nm{font-weight:700}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-inline-end:8px}
+.dot.on{background:var(--ok)}
+.role{font-size:14px;padding:2px 10px;border-radius:99px;background:#241d18}
+.r-mafia{background:rgba(184,50,44,.2);color:#ef8a80}
+.r-cop{background:rgba(159,184,214,.18);color:var(--acc)}
+.r-doctor{background:rgba(95,191,127,.15);color:var(--ok)}
+.r-sniper{background:rgba(201,163,91,.18);color:#e3c27f}
+.list{padding:0}
+.ln{padding:8px 12px;border-bottom:1px solid var(--line);font-size:15px}
+.ln:last-child{border-bottom:0}
+.ln span{color:var(--dim)}
+.big{font-size:17px;font-weight:700;padding:12px}
+.tbl{position:relative;width:min(100%,560px);aspect-ratio:1;margin:30px auto 44px}
+.felt{position:absolute;inset:21%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1d3b2d,#10251c 70%);border:6px solid #3a2a1e;box-shadow:0 0 0 2px #241a12,0 20px 50px rgba(0,0,0,.5)}
+.center{position:absolute;inset:27%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
+.cph{font-size:20px;font-weight:700}
+.csub{font-size:13px;color:#cfe3d6}
+.cwin{font-size:16px;font-weight:700;color:#ecd29a}
+.seat{position:absolute;transform:translate(-50%,-50%);width:86px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.seat.gone{opacity:.5}
+.av{position:relative;width:38px;height:38px;border-radius:50%;background:#2a221c;border:2px solid #555;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.av.on{border-color:var(--ok)}
+.av i{position:absolute;top:-12px;font-style:normal;font-size:13px}
+.snm{font-size:13px;font-weight:700;max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .role{font-size:11px;padding:1px 7px;white-space:nowrap}
+.st{font-size:11px;color:var(--dim);white-space:nowrap}
+.s-live{color:var(--ok)}
+.s-dead{color:#ef8a80;font-weight:700}
+.s-out{color:#e3c27f}
+.tbl.md .seat{width:72px}.tbl.md .av{width:32px;height:32px;font-size:14px}.tbl.md .snm{font-size:12px;max-width:72px}
+.tbl.sm .seat{width:58px}.tbl.sm .av{width:26px;height:26px;font-size:12px}.tbl.sm .snm{font-size:10px;max-width:58px}.tbl.sm .seat .role{font-size:9px;padding:0 5px}.tbl.sm .st{font-size:9px}
+.legend{display:flex;justify-content:center;gap:16px;color:var(--dim);font-size:13px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -51,7 +91,7 @@ button{font:inherit;font-weight:700;font-size:16px;width:100%;margin-top:12px;pa
   </section>
 
   <section id="dash" class="hide">
-    <h1>الغرف الحين</h1>
+    <h1 id="h">الغرف الحين</h1>
     <p class="sub" id="upd">…</p>
     <div class="stats">
       <div class="stat"><b id="sLive">0</b><span>غرف فيها ناس</span></div>
@@ -59,11 +99,14 @@ button{font:inherit;font-weight:700;font-size:16px;width:100%;margin-top:12px;pa
       <div class="stat"><b id="sGame">0</b><span>ألعاب شغالة</span></div>
     </div>
     <div id="list"></div>
-    <div class="foot"><span>يتحدث كل 10 ثواني</span><a href="#" id="out">طلوع</a></div>
+    <div id="det" class="hide"></div>
+    <div class="foot"><span>يتحدث كل 5 ثواني</span><a href="#" id="out">طلوع</a></div>
   </section>
 </main>
 <script>
 const PH = { lobby: "ينطرون باللوبي", deal: "توزيع الأوراق", night0: "الليلة الأولى", night: "ليل", day: "نهار", vote: "تصويت", result: "نتيجة التصويت", over: "اللعبة خلصت" };
+const ROLE = { mafia: "مافيا", cop: "الشريف 👮", doctor: "الدكتور", sniper: "القناص", citizen: "فداوي" };
+let openCode = null;
 const WIN = { town: "فاز الشعب", mafia: "فازت المافيا" };
 const $ = (id) => document.getElementById(id);
 let pin = "", timer = null;
@@ -88,10 +131,88 @@ async function load() {
   const d = await r.json();
   try { sessionStorage.setItem("ap", pin); } catch {}
   $("login").classList.add("hide"); $("dash").classList.remove("hide");
+  if (openCode) return loadRoom();
   render(d.rooms || []);
   $("upd").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("en-GB");
-  if (!timer) timer = setInterval(load, 10000);
+  if (!timer) timer = setInterval(load, 5000);
 }
+
+async function loadRoom() {
+  let r;
+  try { r = await fetch("/api/admin/live?code=" + encodeURIComponent(openCode), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin }) }); } catch { return; }
+  if (r.status === 401) return logout("الرقم السري غلط.");
+  if (!r.ok) return;
+  const d = await r.json();
+  $("upd").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("en-GB");
+  renderRoom(d.room);
+}
+
+function lines(arr, verb) { return arr.map((x) => '<div class="ln">' + esc(x.by) + " <span>" + verb + "</span> " + esc(x.to || "—") + "</div>").join(""); }
+
+const ICON = { mafia: "🔫", cop: "👮", doctor: "🩺", sniper: "🎯", citizen: "🙂" };
+const WHY = { "اغتيال": "مغتال", "تصويت": "طلع بالتصويت", "سحبه القناص": "سحبه القناص", "انطرد لأنه ما اختار": "انطرد", "طرده المضيف": "انطرد" };
+function table(x) {
+  const ps = x.players.filter((p) => !p.spect || p.role), n = ps.length || 1;
+  const sm = n > 16 ? " sm" : n > 10 ? " md" : "";
+  const ph = PH[x.phase] || x.phase;
+  let c = '<div class="center"><div class="cph">' + esc(ph) + "</div>";
+  if (x.round && x.phase !== "lobby") c += '<div class="csub">الجولة ' + x.round + "</div>";
+  if (x.winner) c += '<div class="cwin">' + esc(WIN[x.winner] || "") + "</div>";
+  if (x.speaker) c += '<div class="csub">يتكلم: <b>' + esc(x.speaker.name) + "</b> · " + Math.max(0, Math.round((x.speaker.endsAt - Date.now()) / 1000)) + "s</div>";
+  c += '<div class="csub">' + esc(x.mode) + (x.mode === "قاضي" || x.mode === "قاضي + مساعد" ? (x.judgeOn ? " · القاضي متصل" : " · القاضي مو متصل") : "") + "</div></div>";
+  const seats = ps.map((p, i) => {
+    const ang = (i / n) * 2 * Math.PI - Math.PI / 2;
+    const left = 50 + 41 * Math.cos(ang), top = 50 + 43 * Math.sin(ang);
+    const fake = p.fake, r = p.role;
+    const rl = r ? (fake ? "🎭 النصاب" : (ICON[r] || "") + " " + (ROLE[r] || r).replace(" 👮", "")) : "";
+    const cls = r ? (fake || r === "mafia" ? "r-mafia" : "r-" + r) : "";
+    let st, sc;
+    if (p.kicked) { st = "انطرد"; sc = "s-out"; }
+    else if (x.phase === "lobby") { st = "باللوبي"; sc = ""; }
+    else if (p.alive) { st = "يلعب"; sc = "s-live"; }
+    else { st = WHY[p.why] || p.why || "ميت"; sc = "s-dead"; }
+    return '<div class="seat' + (p.alive && !p.kicked ? "" : " gone") + '" style="left:' + left.toFixed(2) + "%;top:" + top.toFixed(2) + '%">' +
+      '<div class="av' + (p.online ? " on" : "") + '">' + esc((p.name || "?").trim().charAt(0)) + (p.host ? '<i>👑</i>' : "") + "</div>" +
+      '<div class="snm">' + esc(p.name) + "</div>" + (rl ? '<div class="role ' + cls + '">' + esc(rl) + "</div>" : "") + '<div class="st ' + sc + '">' + esc(st) + "</div></div>";
+  }).join("");
+  const sp = x.players.filter((p) => p.spect && !p.role);
+  return '<div class="tbl' + sm + '"><div class="felt"></div>' + c + seats + "</div>" +
+    '<div class="legend"><span><span class="dot on"></span>متصل</span><span><span class="dot"></span>مو متصل</span></div>' +
+    (sp.length ? '<div class="sec">متفرجين</div><div class="box list"><div class="ln">' + sp.map((p) => esc(p.name)).join("، ") + "</div></div>" : "");
+}
+
+function renderRoom(x) {
+  $("list").classList.add("hide"); $("det").classList.remove("hide");
+  ["sLive", "sPlay", "sGame"].forEach((k) => $(k).parentElement.classList.add("hide"));
+  $("h").textContent = "غرفة " + openCode;
+  if (!x) { $("det").innerHTML = '<button class="back" id="bk">→ رجوع</button><div class="empty">الغرفة تسكرت</div>'; return; }
+  const ph = PH[x.phase] || x.phase;
+  let h = '<button class="back" id="bk">→ رجوع</button>';
+  h += table(x);
+  if (x.night) {
+    let n = "";
+    if (x.night.kill) n += '<div class="ln"><span>المافيا بيغتالون: </span>' + esc(x.night.kill) + "</div>";
+    n += lines(x.night.mafia, "يرشح نغتال") + lines(x.night.fake, "يرشح النصاب") + lines(x.night.cop, "يفتش عن") + lines(x.night.doctor, "يفزع لـ") + lines(x.night.guess, "يشك في");
+    if (n) h += '<div class="sec">الليل</div><div class="box list">' + n + "</div>";
+  }
+  if (x.votes.length) h += '<div class="sec">التصويت</div><div class="box list">' + lines(x.votes, "صوّت على") + "</div>";
+  if (x.chats) for (const [k, t] of [["mafia", "شات المافيا"], ["grave", "شات المقبرة"], ["town", "شات الشعب"]]) {
+    const m = x.chats[k] || [];
+    if (m.length) h += '<div class="sec">' + t + '</div><div class="box list">' + m.map((c) => '<div class="ln"><span>' + esc(c.name) + ":</span> " + esc(c.text) + "</div>").join("") + "</div>";
+  }
+  if (x.log.length) h += '<div class="sec">اللي صار</div><div class="box list">' + x.log.slice().reverse().map((l) => '<div class="ln">' + esc(typeof l === "string" ? l : l.text || JSON.stringify(l)) + "</div>").join("") + "</div>";
+  $("det").innerHTML = h;
+}
+
+function closeRoom() {
+  openCode = null;
+  $("det").classList.add("hide"); $("list").classList.remove("hide");
+  ["sLive", "sPlay", "sGame"].forEach((k) => $(k).parentElement.classList.remove("hide"));
+  $("h").textContent = "الغرف الحين";
+  load();
+}
+$("list").addEventListener("click", (e) => { const c = e.target.closest(".room"); if (!c) return; openCode = c.dataset.code; $("det").innerHTML = ""; loadRoom(); scrollTo(0, 0); });
+$("det").addEventListener("click", (e) => { if (e.target.id === "bk") closeRoom(); });
 
 function render(rooms) {
   const live = rooms.filter((x) => x.connected > 0);
@@ -103,7 +224,7 @@ function render(rooms) {
     const on = x.connected > 0;
     const ph = PH[x.phase] || x.phase;
     const state = x.phase === "over" && x.winner ? ph + " · " + (WIN[x.winner] || "") : (x.phase === "night" || x.phase === "day" || x.phase === "vote" || x.phase === "result") && x.round ? ph + " · جولة " + x.round : ph;
-    return '<div class="room' + (on ? "" : " off") + '">' +
+    return '<div class="room' + (on ? "" : " off") + '" data-code="' + esc(x.code) + '">' +
       '<div class="top"><span class="code">' + esc(x.code) + '</span><span class="tag' + (on ? " live" : "") + '">' + (on ? "شغالة" : "محد متصل") + "</span></div>" +
       '<div class="row"><div><span>الحالة: </span>' + esc(state) + "</div><div><span>النوع: </span>" + esc(x.mode) + (x.demo ? " (تجربة)" : "") + "</div></div>" +
       '<div class="row"><div><span>اللاعبين: </span>' + x.players + (x.phase !== "lobby" ? " (عايشين " + x.alive + ")" : "") + "</div><div><span>متصلين: </span>" + x.connected + "</div></div>" +

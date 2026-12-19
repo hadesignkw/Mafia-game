@@ -200,6 +200,11 @@ export default {
       if (tooMany(req, "admin", 10, 10 * 60e3)) return slow();
       let pin = ""; try { pin = String((await req.json()).pin || ""); } catch {}
       if (!env.ADMIN_PIN || !pin || !same(await sha(pin), await sha(env.ADMIN_PIN))) return json({ error: "الرقم السري غلط" }, 401);
+      const code = String(url.searchParams.get("code") || "");
+      if (code) { // تفاصيل غرفة وحدة: الأسماء والأدوار وكل شي
+        if (!/^\d{4,6}$/.test(code)) return json({ error: "رقم غلط" }, 400);
+        return json({ now: Date.now(), room: await env.ROOM.get(env.ROOM.idFromName(code)).adminView() });
+      }
       return json({ now: Date.now(), rooms: await liveStub(env).list() });
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "not found" }, 404);
@@ -282,6 +287,32 @@ export class Room extends DurableObject {
   }
 
   async save() { this.s.touched = Date.now(); await this.ctx.storage.put("s", this.s); }
+  // صفحة الأدمن: كل شي بالغرفة (أسماء، أدوار، الليل، التصويت، السجل)
+  async adminView() {
+    const s = this.s;
+    if (!this.alive()) return null;
+    const on = this.onlineSet(), ids = s.phase === "lobby" ? s.lobby : s.order;
+    const extra = Object.keys(s.players).filter((i) => !ids.includes(i));
+    const n = s.night || {}, name = (i) => (i && i !== "none" ? this.nm(i) : i === "none" ? "ما عنده شك" : null);
+    const pmap = (o) => Object.entries(o && typeof o === "object" ? o : {}).map(([a, b]) => ({ by: this.nm(a), to: name(b) }));
+    return {
+      code: s.code, phase: s.phase, round: s.round || 0, step: s.step || null, winner: s.winner || null,
+      mode: s.online ? (s.local ? "قاضي آلي" : "أون لاين") : (s.assist && s.assistOn ? "قاضي + مساعد" : "قاضي"),
+      judgeOn: this.ctx.getWebSockets().some((w) => (w.deserializeAttachment() || {}).judge),
+      players: [...ids, ...extra].map((i) => ({
+        name: this.nm(i), role: s.phase === "lobby" ? null : s.roles[i] || null, fake: this.isFake(i),
+        alive: s.phase === "lobby" ? true : !!s.alive[i], why: s.phase === "lobby" ? null : (s.why || {})[i] || null, online: on.has(i), kicked: !!s.players[i]?.kicked,
+        spect: (s.spect || []).includes(i) || !ids.includes(i), host: s.online && i === s.hostPid,
+      })),
+      speaker: s.timer && s.timer.pid ? { name: this.nm(s.timer.pid), endsAt: s.timer.endsAt } : null,
+      night: (s.phase === "night" || s.phase === "night0") || n.kill ? {
+        kill: name(n.kill), mafia: pmap(n.sugg), fake: pmap(n.fake), cop: pmap(this.qmap()), doctor: pmap(this.smap()), guess: pmap(n.guess),
+      } : null,
+      votes: pmap(s.votes),
+      chats: s.online ? { mafia: (s.chats?.mafia || []).slice(-30), grave: (s.chats?.grave || []).slice(-30), town: (s.chats?.town || []).slice(-30) } : null,
+      log: (s.log || []).slice(-40),
+    };
+  }
   // صفحة الأدمن: نبلّغ بحالة الغرفة (بس إذا تغيرت) — بدون أدوار ولا أي سر
   report(gone = false) {
     try {
@@ -696,7 +727,7 @@ export class Room extends DurableObject {
           if ((s.spect || []).includes(id)) { s.spect = s.spect.filter((x) => x !== id); delete s.players[id]; }
           else {
             s.players[id].kicked = true;
-            if (s.alive[id]) { s.alive[id] = false; this.log(`${this.nm(id)} طرده المضيف ← ${ROLE_N[s.roles[id]] || ""}`); }
+            if (s.alive[id]) { s.alive[id] = false; (s.why = s.why || {})[id] = "طرده المضيف"; this.log(`${this.nm(id)} طرده المضيف ← ${ROLE_N[s.roles[id]] || ""}`); }
             if (s.sniperPending === id) s.sniperPending = null;
             this.notice(`المضيف طرد ${this.nm(id)} من اللعبة`);
             if (s.phase !== "over") this.checkWin();
@@ -846,7 +877,7 @@ export class Room extends DurableObject {
     sh.forEach((id, i) => { roles[id] = i < m ? "mafia" : i < m + c ? "cop" : i < m + c + d ? "doctor" : i === m + c + d ? "sniper" : "citizen"; });
     Object.assign(s, {
       gen: s.gen + 1, order: ids, roles, alive: Object.fromEntries(ids.map((i) => [i, true])),
-      phase: "deal", step: null, round: 0, timer: null, sniperPending: null, winner: null, canVote: false,
+      why: {}, phase: "deal", step: null, round: 0, timer: null, sniperPending: null, winner: null, canVote: false,
       fakeCop: null, fakesDone: [], fakesJudge: [], fakeNeed: Math.min(c, m), advOn: true /* نفس طريقة اللعب بكل الأوضاع: الإعدادات المتقدمة دايم */, dpts: {}, suspect: null, notes: {}, votes: {}, voteOrder: [], voteTurn: 0, voteHist: [], night: blankNight(), log: [], queryMax: m, queriesUsed: {},
       announce: "كل واحد يقلب كرته ويشوف دوره.",
     });
@@ -893,7 +924,7 @@ export class Room extends DurableObject {
   // نهاية الليل: اللي ما اختار ينطرد ويروح للمقبرة. القناص إذا انطرد ما يسحب أحد (دوره ينلغي)
   idleKick() {
     const s = this.s, out = this.idleList();
-    for (const id of out) { s.alive[id] = false; this.log(`${this.nm(id)} انطرد لأنه ما اختار «تشك بمنو؟» ← ${ROLE_N[s.roles[id]]}`); this.notice(`${this.nm(id)} انطرد لأنه مو ملتزم باللعبة`); }
+    for (const id of out) { s.alive[id] = false; (s.why = s.why || {})[id] = "انطرد لأنه ما اختار"; this.log(`${this.nm(id)} انطرد لأنه ما اختار «تشك بمنو؟» ← ${ROLE_N[s.roles[id]]}`); this.notice(`${this.nm(id)} انطرد لأنه مو ملتزم باللعبة`); }
     return out;
   }
   idleTxt(ids) { return ids.length ? ` ${ids.map((i) => this.nm(i)).join(" و")} ${ids.length > 1 ? "انطردوا لأنهم مو ملتزمين" : "انطرد لأنه مو ملتزم"} باللعبة.` : ""; }
@@ -907,7 +938,7 @@ export class Room extends DurableObject {
     if (this.au()) this.setDl(ON[s.step]);
   }
 
-  eliminate(id, why) { this.s.alive[id] = false; this.log(`${this.nm(id)} طلع (${why}) ← ${ROLE_N[this.s.roles[id]]}`); }
+  eliminate(id, why) { this.s.alive[id] = false; (this.s.why = this.s.why || {})[id] = why; this.log(`${this.nm(id)} طلع (${why}) ← ${ROLE_N[this.s.roles[id]]}`); }
 
   resolveMorning(lazy = []) {
     const s = this.s, saved = Object.values(this.smap());
