@@ -39,6 +39,7 @@ const HOST_GRACE = 5 * 60e3; // الأون لاين: المضيف إذا انق�
 const RATE = { n: 25, ms: 2000 }; // أقصى عدد رسايل من الجهاز الواحد (٢٥ كل ثانيتين)
 /* ---------- الأون لاين: القاضي الآلي ---------- */
 const NIGHT0_SEC = 30; // الليلة الأولى بكل الأوضاع: ٣٠ ثانية للنصاب والتفتيش، وبعدها يطلع الصبح بروحه
+const FAKE_LAST = 4; // آخر ٤ ثواني من الليلة الأولى: إذا النصاب ما تحدد، ينختار عنهم الحين عشان يشوفه قبل الصبح
 const DUSK_SEC = 7; // شاشة «الليل» تاخذ ٧ ثواني (محد يقدر يدوس فيها)، فتنضاف عشان الـ٣٠ ثانية تكون كاملة
 const ON = { deal: 20, night0: NIGHT0_SEC + DUSK_SEC, police: 45, doctor: 45, mafia: 60, all: 60, tieMore: 20, pre: 8, vote: 25, result: 8, sniper: 45, grace: 60 };
 const HOST_CMDS = new Set(["settings", "start", "kick", "newGame"]);
@@ -271,6 +272,11 @@ export class Room extends DurableObject {
       await this.save(); this.broadcast(); await this.schedule();
       return;
     }
+    if (this.s && this.s.phase === "night0" && this.s.deadline && !this.s.night.fakeClosed && Date.now() >= this.fakeAt() - 80 && Date.now() < this.s.deadline - 80) {
+      try { this.autoFake(); } catch (e) { console.log("fake", e && e.stack); }
+      await this.save(); this.broadcast(); await this.schedule();
+      return;
+    }
     if (this.s && this.s.deadline && (this.au() || this.s.phase === "night0") && Date.now() >= this.s.deadline - 80) {
       this.s.deadline = null;
       try { this.tick(); } catch (e) { console.log("tick", e && e.stack); }
@@ -353,6 +359,7 @@ export class Room extends DurableObject {
     if (s.hostIdleSince !== was) await this.ctx.storage.put("s", s);
     const at = [ttl];
     if (s.deadline && (this.au() || s.phase === "night0")) at.push(s.deadline);
+    if (s.phase === "night0" && s.deadline && !s.night.fakeClosed) at.push(this.fakeAt());
     if (s.snipeDl) at.push(s.snipeDl);
     if (s.idleDl) at.push(s.idleDl);
     if (s.hostIdleSince) at.push(s.hostIdleSince + HOST_GRACE);
@@ -540,7 +547,7 @@ export class Room extends DurableObject {
       Object.assign(pub.me, { role, fake: this.isFake(pid), notes: s.notes[pid] || [] });
       if (role === "cop") Object.assign(pub.me, { queriesLeft: Math.max(0, (s.queryMax || 0) - this.qUsed(pid)), queryMax: s.queryMax || 0, queryMafia: this.qmap()[pid] ? isM(s.roles[this.qmap()[pid]]) : null });
       if (isM(role)) Object.assign(pub.me, { fakesDone: s.fakesDone || [], fakeNeed: s.fakeNeed || 1, fakeJudge: s.phase === "night0" ? this.judgeFakes() : [] });
-      if (isM(role) && s.phase === "night0") Object.assign(pub.me, { fakesReady: this.fakesReady(), fakeList: this.fakes(), fakeOk: (s.night.fakeOk || {})[pid] === this.fakeKey(), fakeCands: this.fakeCands(), fakeNo: s.night.fakeNo || [], canRefuse: pid === s.fakeCop && this.fakeCands().filter((i) => i !== pid).length > 0 });
+      if (isM(role) && s.phase === "night0") Object.assign(pub.me, { fakesReady: this.fakesReady(), fakeList: this.fakes(), fakeOk: (s.night.fakeOk || {})[pid] === this.fakeKey(), fakeCands: this.fakeCands(), fakeNo: s.night.fakeNo || [], fakeAt: s.deadline && !s.night.fakeClosed ? this.fakeAt() : null, canRefuse: !s.night.fakeClosed && pid === s.fakeCop && this.fakeCands().filter((i) => i !== pid).length > 0 });
       const n = s.night;
       if (isM(role)) pub.me.team = s.order.filter((i) => isM(s.roles[i])).map((i) => ({
         id: i, role: s.roles[i], fake: this.isFake(i),
@@ -658,13 +665,9 @@ export class Room extends DurableObject {
     if (s.phase === "night0") {
       // الدور أول، وبعدين التخمين
       if (this.isStep("police") && r === "cop" && !this.qmap()[pid] && this.qUsed(pid) < (s.queryMax || 0)) out.push("query");
-      // المافيا: يرشح النصاب ← «تشك بمنو؟» على طول ← يأكد النتيجة أو يختار من جديد إذا أحد رفض.
-      // ما ننطر ربعه يأكدون، عشان ما ينطرد وهو ما طلع له الاختيار
-      const ready = this.fakesReady(), fake = this.isStep("mafia") && isM(r) && (!ready || (n.fakeOk || {})[pid] !== this.fakeKey());
-      const guess = this.isStep("police") && free && !g[pid], did = ready || (n.fake || {})[pid] || (n.fakeDid || {})[pid];
-      if (fake && !(guess && did)) out.push("fake");
-      if (guess) out.push("guess");
-      if (fake && guess && did) out.push("fake");
+      // المافيا بالليلة الأولى: النصاب وبس (بدون «تشك بمنو؟»). وكل واحد يأكد بروحه، ما ننطر ربعه
+      if (this.isStep("mafia") && isM(r) && (!this.fakesReady() || (n.fakeOk || {})[pid] !== this.fakeKey())) out.push("fake");
+      if (this.isStep("police") && free && !g[pid]) out.push("guess");
       if (this.isStep("mafia") && !isM(r) && r !== "cop" && free && !fg[pid]) out.push("fguess"); // الشريف ما يخمن النصاب
       return out;
     }
@@ -929,7 +932,7 @@ export class Room extends DurableObject {
     if (s.suspect) s.suspect = this.filterSuspect(s.suspect);
   }
   // اللي للحين ما اختاروا «تشك بمنو؟» (الأحياء بس)
-  idleList() { const s = this.s, g = s.night.guess || {}; return this.adv() ? this.aliveIds().filter((i) => !g[i]) : []; }
+  idleList() { const s = this.s, g = s.night.guess || {}; return this.adv() ? this.aliveIds().filter((i) => !g[i] && canGuessRole(s.roles[i], s.phase)) : []; }
   // نهاية الليل: اللي ما اختار ينطرد ويروح للمقبرة. القناص إذا انطرد ما يسحب أحد (دوره ينلغي)
   idleKick() {
     const s = this.s, out = this.idleList();
@@ -1247,6 +1250,21 @@ export class Room extends DurableObject {
     s.announce = `التصويت بالدور. أول واحد: ${this.nm(o[0])}.`;
     this.setDl(ON.vote);
   }
+  fakeAt() { return this.s.deadline - FAKE_LAST * 1000 * this.spd(); }
+  // خلص وقت اختيار النصاب: يتسكر الاختيار، وإذا ما تحدد ينختار عنهم (من ترشيحاتهم إذا فيه)
+  autoFake() {
+    const s = this.s, n = s.night;
+    n.fakeClosed = true;
+    if (!this.isStep("mafia") || this.fakesReady()) return;
+    const r = plurality(this.aliveIds().filter((i) => isM(s.roles[i])).map((i) => (n.fake || {})[i]));
+    if (!r.winner && r.tied.length > 1) r.winner = r.tied[crypto.getRandomValues(new Uint32Array(1))[0] % r.tied.length];
+    for (let guard = 0; !this.fakesReady() && guard < 12; guard++) {
+      const left = this.fakeCands();
+      if (!left.length) break;
+      s.fakeCop = guard === 0 && r.winner && left.includes(r.winner) ? r.winner : left[crypto.getRandomValues(new Uint32Array(1))[0] % left.length];
+      s.night.fakeByJudge = true; s.night.fakeAuto = true; this.lockFake();
+    }
+  }
   tick() {
     const s = this.s;
     if (!this.au() && s.phase !== "night0") return; // بغرفة القاضي (بدون المساعد): بس الليلة الأولى لها وقت ثابت
@@ -1261,18 +1279,7 @@ export class Room extends DurableObject {
           // الوقت يطلع مرة وحدة بس: إذا تعادلوا، اللعبة تختار عشوائي من اختياراتهم
           if (!n.kill && r.tied.length > 1) { n.kill = r.tied[crypto.getRandomValues(new Uint32Array(1))[0] % r.tied.length]; n.killByJudge = true; }
         }
-        if (s.phase === "night0" && this.isStep("mafia") && !this.fakesReady()) {
-          const mafia = this.aliveIds().filter((i) => isM(s.roles[i]));
-          const r = plurality(mafia.map((i) => (n.fake || {})[i]));
-          if (!r.winner && r.tied.length > 1) r.winner = r.tied[crypto.getRandomValues(new Uint32Array(1))[0] % r.tied.length];
-          // ما اختاروا: اللعبة تختار النصاب (لازم يكون فيه نصاب)
-          for (let guard = 0; !this.fakesReady() && guard < 12; guard++) {
-            const left = this.fakeCands();
-            if (!left.length) break;
-            s.fakeCop = guard === 0 && r.winner && left.includes(r.winner) ? r.winner : left[crypto.getRandomValues(new Uint32Array(1))[0] % left.length];
-            s.night.fakeByJudge = true; s.night.fakeAuto = true; this.lockFake();
-          }
-        }
+        if (s.phase === "night0") this.autoFake();
         this.next(true); return;
       }
       case "day": {
@@ -1338,10 +1345,9 @@ export class Room extends DurableObject {
     const role = s.roles[pid], alive = s.alive[pid], t = m.id, tA = s.alive[t], n = s.night;
     switch (m.k) {
       case "fakecop":
-        if (s.phase === "night0" && this.isStep("mafia") && isM(role) && isM(s.roles[t]) && !(s.fakesDone || []).includes(t) && this.fakeCands().includes(t)) {
+        if (!n.fakeClosed && s.phase === "night0" && this.isStep("mafia") && isM(role) && isM(s.roles[t]) && !(s.fakesDone || []).includes(t) && this.fakeCands().includes(t)) {
           n.fake = n.fake || {};
           n.fake[pid] = t;
-          (n.fakeDid = n.fakeDid || {})[pid] = true; // رشح مرة: «تشك بمنو؟» ما يختفي عنه حتى لو انعاد الاختيار
           const r = plurality(this.aliveIds().filter((i) => isM(s.roles[i])).map((i) => n.fake[i]));
           if (r.winner) { s.fakeCop = r.winner; n.fakeByJudge = false; }
           else if (!(n.fakeByJudge && r.tied.includes(s.fakeCop))) { s.fakeCop = null; n.fakeByJudge = false; }
@@ -1350,7 +1356,7 @@ export class Room extends DurableObject {
         }
         break;
       case "fakeno": // اللي طلع عليه النصاب رفض: يرجع الاختيار بين المافيا من جديد، وعادي يختارونه مرة ثانية
-        if (s.phase === "night0" && this.isStep("mafia") && alive && pid === s.fakeCop && this.fakeCands().filter((i) => i !== pid).length) {
+        if (!n.fakeClosed && s.phase === "night0" && this.isStep("mafia") && alive && pid === s.fakeCop && this.fakeCands().filter((i) => i !== pid).length) {
           n.fakeNo = [...(n.fakeNo || []).filter((i) => i !== pid), pid]; n.fake = {}; n.fakeOk = {}; s.fakeCop = null; n.fakeByJudge = false;
           this.log(`${this.nm(pid)} رفض يصير النصاب، والمافيا يختارون من جديد`);
         }
@@ -1397,7 +1403,7 @@ export class Room extends DurableObject {
 }
 
 // التخمين بالليل («منو تشك إنه مافيا؟»): الكل، بس بعد ما يخلص دوره.
-function canGuessRole(r, phase) { return !!r; } // كل واحد خيار واحد: الشريف يفتش بس، والدكتور يفزع بس (بالليلة الأولى ما عنده فزعة فيخمن). المافيا يغتالون ويخمنون
+function canGuessRole(r, phase) { return !!r && !(phase === "night0" && isM(r)); } // المافيا بالليلة الأولى ما عندهم شك، يختارون النصاب بس. بعدها كل واحد خيار واحد: الشريف يفتش بس، والدكتور يفزع بس (بالليلة الأولى ما عنده فزعة فيخمن). المافيا يغتالون ويخمنون
 
 // عدد الأصوات بالكويتي: صوت، صوتين، ٣ أصوات… ١١ صوت
 function votesTxt(n) { return n === 1 ? "صوت واحد" : n === 2 ? "صوتين" : n >= 3 && n <= 10 ? `${n} أصوات` : `${n} صوت`; }

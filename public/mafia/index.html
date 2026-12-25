@@ -974,6 +974,9 @@ body[data-phase=day] .pick:not(.on):not(.res){background:rgba(255,250,239,.92);c
 .fakecard{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
 .fakecard.me{border-color:color-mix(in srgb,var(--blood) 60%,transparent)}
 .fakecard .lab{font-size:1rem;opacity:.75}.fakecard .who{font-family:var(--display);font-size:2.2rem;line-height:1.2}.fakecard .tip{font-size:.95rem;opacity:.85}
+.fakecard.full{position:fixed;inset:0;z-index:42;border-radius:0;border:0;justify-content:center;gap:16px;padding:calc(24px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(90% 60% at 50% 38%,#1d2636,#080b12 75%);color:#eef3fa;overflow:auto}
+.fakecard.full .lab{font-size:1.3rem;opacity:.85}.fakecard.full .who{font-size:clamp(3rem,15vw,5rem);font-weight:800;line-height:1.15}.fakecard.full .tip{font-size:1.15rem;max-width:30ch}
+.fakecard.full .btn{width:min(320px,100%);min-height:54px;font-size:1.15rem}
 .fakecard .ok{font-size:1rem;color:var(--town)}
 .copsup{display:flex;flex-direction:column;gap:8px;text-align:center}.copsup .lab{font-size:1rem;opacity:.8}
 .copsup .cnames{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.copsup .cnames span{font-family:var(--display);font-size:1.5rem;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
@@ -2025,7 +2028,7 @@ const GUIDE=[
  {k:"adv",t:"الإعدادات المتقدمة",items:[
   "دايم شغالة بلعبة القاضي، مع افتراضي أو مخصص.",
   "الفكرة: محد يقعد بدون شي بالليل. الكل ماسك تلفونه ويختار، فما يبين منو عنده دور ومنو فداوي.",
-  "<b>الليلة الأولى</b> خطوة وحدة: الشريف يفتش والمافيا يختارون النصاب، وبعدين الكل يجاوب «منو تشك إنه مافيا؟»، واللي مو مافيا يجاوبون بعد «منو تتوقع النصاب؟».",
+  "<b>الليلة الأولى</b> خطوة وحدة: الشريف يفتش والمافيا يختارون النصاب، والباقين يجاوبون «منو تشك إنه مافيا؟» و«منو تتوقع النصاب؟». المافيا بالليلة الأولى ما عليهم شك، ومن الليلة الثانية يجاوبون مثل الكل. وإذا النصاب ما تحدد، بآخر ١٠ ثواني يطلع لهم تنبيه، وبعدها ينختار عنهم.",
   "<b>من الليلة الثانية</b> الكل يختار بنفس الوقت بخطوة وحدة: المافيا يغتالون، الدكتور يفزع، الشريف يفتش، وكل واحد بعد ما يخلص دوره يخمن «منو تشك فيه؟» (الشك دوسة وحدة بدون تأكيد).",
   "زر «الصبح» يشتغل أول ما المافيا والدكتور والشريف يخلصون. اللي ما خلصوا تخمينهم تشوف أسماءهم فوق الزر، وتقدر تنطرهم أو تكمل.",
   "<b>الصبح</b> يطلع للكل نسبة شك الشعب على كل لاعب، بدون ما يبين منو خمّن منو. تقدر تفتح فيها النقاش.",
@@ -2334,6 +2337,10 @@ function playerView(){
 }
 /* آخر ١٥ ثانية من الليل: اللي ما اختار «تشك بمنو؟» يطلع له عداد، وإذا خلص ينطرد */
 function idleBar(){
+  const F=st.phase==="night0"&&st.me.role==="mafia"&&isAlive(st.me.id);
+  // المافيا بالليلة الأولى: باقي ١٠ ثواني والنصاب ما تحدد (نفس شكل عداد الشعب عشان ما يلفت)
+  if(F){if(!st.me.fakeAt||st.me.fakesReady)return"";const w=10-(st.deadline-st.me.fakeAt)/1000,l=(st.me.fakeAt-(Date.now()+offset))/1000;
+    return`<div class="idlecd ${l<=w?"show":""}" data-from="${w}" data-end="${st.me.fakeAt}"><b>…</b><span>اختاروا النصاب بسرعة! القاضي راح يختار عنكم</span></div>`}
   if(!st.idleAt||!["night","night0"].includes(st.phase)||!isAlive(st.me.id)||(st.me.sel&&st.me.sel.guess))return"";
   const left=(st.idleAt-(Date.now()+offset))/1000;
   return`<div class="idlecd ${st.idleWait||left<=15?"show":""}" data-end="${st.idleAt}"><b>…</b><span>اختار «منو تشك فيه؟» قبل لا يخلص الوقت، وإلا تنطرد من اللعبة</span></div>`;
@@ -2361,7 +2368,7 @@ function snipeTimer(mine){
     :`<p class="muted small">ننطر القناص يرد… <span class="snipecd" data-end="${S.dl}"><b>…</b></span></p>`;
   return`<p class="muted small">باقي لك <span class="snipecd" data-end="${S.dl}"><b>…</b></span></p>`;
 }
-setInterval(()=>{document.querySelectorAll(".idlecd").forEach(el=>{const left=Math.max(0,Math.ceil((+el.dataset.end-(Date.now()+offset))/1000));el.classList.toggle("show",left<=15);const b=el.querySelector("b"),t=ar(left);if(b&&b.textContent!==t)b.textContent=t})},250);
+setInterval(()=>{document.querySelectorAll(".idlecd").forEach(el=>{const left=Math.max(0,Math.ceil((+el.dataset.end-(Date.now()+offset))/1000));el.classList.toggle("show",left<=(+el.dataset.from||15));const b=el.querySelector("b"),t=ar(left);if(b&&b.textContent!==t)b.textContent=t})},250);
 setInterval(()=>{document.querySelectorAll(".snipecd").forEach(el=>{const left=Math.max(0,Math.ceil((+el.dataset.end-(Date.now()+offset))/1000));const b=el.querySelector("b");const t=ar(left)+" ث";if(b&&b.textContent!==t)b.textContent=t})},250);
 // كل اختيار يبي تأكيد: أول دوسة تختار، وبعدين «متأكد؟» عشان ما يروح بالغلط (نفس الشكل للكل، فما يبين منو عنده دور)
 let qPend=null; // {k,id,key}
@@ -2468,8 +2475,9 @@ function mafiaIdCard(){
 function fakeResult(){
   const me=st.me,L=me.fakeList||[],mine=L.includes(me.id),others=L.filter(f=>f!==me.id);
   const who=[mine?"<b>أنت</b>":"",...others.map(f=>`<b>${esc(nm(f))}</b>`)].filter(Boolean).join(" و");
+  const byJ=(me.fakeJudge||[]).includes(me.id),byJo=others.some(f=>(me.fakeJudge||[]).includes(f)),full=mine&&!me.fakeOk;
   const tip=mine?(st.online?"بالنهار اسمك يطلع للكل مع الشرطة. سوّ نفسك الشريف وانتبه لا تنكشف 🤪":"بالنهار اسمك يطلع للكل مع الشرطة. سوّ نفسك الشريف 🤪"):"ساعدوه يقنع الشعب إنه الشريف.";
-  return`<div class="fakecard ${mine?"me":""}"><span class="lab">${mine?"ربعك اختاروك":L.length>1?"النصابين":"النصاب"}</span><span class="who">${mine&&L.length===1?"أنت النصاب 🤪":who}</span>${mine?`<span class="tip"><b>يعني أنت الشريف المزيف</b></span>`:`<span class="tip">${L.length>1?"هم":"هو"} الشريف المزيف</span>`}<span class="tip">${tip}</span>
+  return`<div class="fakecard ${mine?"me":""} ${full?"full":""}"><span class="lab">${mine?(byJ?"القاضي اختارك":"ربعك اختاروك"):byJo?"القاضي اختار عنكم النصاب":L.length>1?"النصابين":"النصاب"}</span><span class="who">${mine&&L.length===1?"أنت النصاب 🤪":who}</span>${mine?`<span class="tip"><b>يعني أنت الشريف المزيف</b></span>`:`<span class="tip">${L.length>1?"هم":"هو"} الشريف المزيف</span>`}<span class="tip">${tip}</span>
   ${me.fakeOk?`<span class="ok">✓ ${mine?"تمام، ننطر ربعك":"عرفت، ننطر ربعك"}</span>`:`<button class="btn primary" data-a="act" data-k="fakeok">${mine?"تمام، أنا النصاب ✓":"عرفت منو النصاب ✓"}</button>${mine&&me.canRefuse?`<button class="btn ghost" data-a="act" data-k="fakeno">لا، ما أبي أصير النصاب</button><span class="muted small">إذا رفضت، ترجعون تختارون النصاب من جديد، وعادي يختارونك مرة ثانية.</span>`:""}`}</div>`;
 }
 // الصندوق اللي تحت على اليسار: نفس الشكل عند الكل
