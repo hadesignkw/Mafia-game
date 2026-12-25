@@ -658,15 +658,23 @@ export class Room extends DurableObject {
     if (s.phase === "night0") {
       // الدور أول، وبعدين التخمين
       if (this.isStep("police") && r === "cop" && !this.qmap()[pid] && this.qUsed(pid) < (s.queryMax || 0)) out.push("query");
-      if (this.isStep("mafia") && isM(r) && (!this.fakesReady() || !this.fakeAcked())) out.push("fake");
-      if (this.isStep("police") && free && !g[pid]) out.push("guess");
+      // المافيا: يرشح النصاب ← «تشك بمنو؟» على طول ← يأكد النتيجة أو يختار من جديد إذا أحد رفض.
+      // ما ننطر ربعه يأكدون، عشان ما ينطرد وهو ما طلع له الاختيار
+      const ready = this.fakesReady(), fake = this.isStep("mafia") && isM(r) && (!ready || (n.fakeOk || {})[pid] !== this.fakeKey());
+      const guess = this.isStep("police") && free && !g[pid], did = ready || (n.fake || {})[pid] || (n.fakeDid || {})[pid];
+      if (fake && !(guess && did)) out.push("fake");
+      if (guess) out.push("guess");
+      if (fake && guess && did) out.push("fake");
       if (this.isStep("mafia") && !isM(r) && r !== "cop" && free && !fg[pid]) out.push("fguess"); // الشريف ما يخمن النصاب
       return out;
     }
-    if (isM(r) && !(n.kill && (n.killByJudge || n.sugg[pid] === n.kill))) out.push("kill");
+    // المافيا: أول ما يرشح يطلع له «تشك بمنو؟»، حتى لو ما اتفقوا للحين. وبعدها يرجع يشوف ربعه إذا مختلفين
+    const kill = isM(r) && !(n.kill && (n.killByJudge || n.sugg[pid] === n.kill)), later = kill && s.alive[n.sugg[pid]] && free && !g[pid];
+    if (kill && !later) out.push("kill");
     if (r === "doctor" && !this.smap()[pid]) out.push("save");
     if (r === "cop" && !this.qmap()[pid] && this.qUsed(pid) < (s.queryMax || 0)) out.push("query");
     if (free && !g[pid]) out.push("guess");
+    if (later) out.push("kill");
     return out;
   }
   // أكثر واحد مختار بخريطة تخمينات
@@ -1333,6 +1341,7 @@ export class Room extends DurableObject {
         if (s.phase === "night0" && this.isStep("mafia") && isM(role) && isM(s.roles[t]) && !(s.fakesDone || []).includes(t) && this.fakeCands().includes(t)) {
           n.fake = n.fake || {};
           n.fake[pid] = t;
+          (n.fakeDid = n.fakeDid || {})[pid] = true; // رشح مرة: «تشك بمنو؟» ما يختفي عنه حتى لو انعاد الاختيار
           const r = plurality(this.aliveIds().filter((i) => isM(s.roles[i])).map((i) => n.fake[i]));
           if (r.winner) { s.fakeCop = r.winner; n.fakeByJudge = false; }
           else if (!(n.fakeByJudge && r.tied.includes(s.fakeCop))) { s.fakeCop = null; n.fakeByJudge = false; }
@@ -1340,9 +1349,9 @@ export class Room extends DurableObject {
           if (s.fakeCop && (this.aliveIds().filter((i) => isM(s.roles[i])).every((i) => n.fake[i]) || this.fakeMajority())) this.lockFake();
         }
         break;
-      case "fakeno": // اللي طلع عليه النصاب رفض: يرجع الاختيار بين المافيا من جديد (بدونه)
+      case "fakeno": // اللي طلع عليه النصاب رفض: يرجع الاختيار بين المافيا من جديد، وعادي يختارونه مرة ثانية
         if (s.phase === "night0" && this.isStep("mafia") && alive && pid === s.fakeCop && this.fakeCands().filter((i) => i !== pid).length) {
-          n.fakeNo = [...(n.fakeNo || []), pid]; n.fake = {}; n.fakeOk = {}; s.fakeCop = null; n.fakeByJudge = false;
+          n.fakeNo = [...(n.fakeNo || []).filter((i) => i !== pid), pid]; n.fake = {}; n.fakeOk = {}; s.fakeCop = null; n.fakeByJudge = false;
           this.log(`${this.nm(pid)} رفض يصير النصاب، والمافيا يختارون من جديد`);
         }
         break;
