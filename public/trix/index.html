@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b261d">
+<title>قيد تركس</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/readex-pro-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/noir.css">
+<link rel="stylesheet" href="/score.css">
+<style>
+.step{animation:rin .3s cubic-bezier(.2,.8,.2,1) both}
+.q{font-size:1rem;font-weight:700;margin:0}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.wide{width:100%;min-height:46px;margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* الأسماء والبداية */
+.seat{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.seat input{width:100%;min-width:0;background:#0008;border:1px solid var(--line);border-radius:11px;color:#fff;font:600 1rem var(--body);padding:8px 12px;min-height:44px}
+.seat .chip{min-height:44px;border-radius:11px}
+.order{margin:12px 0 0;font-size:.88rem;line-height:1.9}
+.order b{color:var(--brass-hi)}
+/* اللوحة */
+.board.p4{grid-template-columns:repeat(4,1fr);gap:6px}
+.p4 .team{padding:8px 4px}
+.p4 .team .tot{font-size:clamp(1.25rem,6.4vw,1.8rem)}
+.team .who{font-weight:700;color:var(--c);font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p4 .team .who{font-size:.85rem}
+.team.c0{--c:#e9c46a}.team.c1{--c:#7fc4ae}.team.c2{--c:#e39a7c}.team.c3{--c:#9db8e8}
+.team.king{box-shadow:0 0 0 2px var(--brass)}
+/* الطلبات */
+.reqs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.reqs .btn{grid-column:span 2;min-height:54px;font-size:1rem}
+.reqs .btn:nth-child(-n+2){grid-column:span 3}
+.reqs .btn small{display:block;font-size:.72rem;font-weight:400}
+.pick{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px}
+.pick .chip{border-radius:11px;padding:6px 2px;min-height:44px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick.lg{grid-template-columns:1fr 1fr}.pick.lg .chip{min-height:50px;font-size:1rem}
+.queen{padding:8px 0;border-top:1px solid #ffffff14}
+.queen:first-of-type{border-top:0;padding-top:0}
+.queen .qh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
+.red{color:#ff9d8a}
+.ann{min-height:36px;border-radius:11px}
+.ann.on{background:var(--blood);border-color:var(--blood);color:#240a05}
+.cnt{display:grid;grid-template-columns:1fr 44px 44px 44px auto;gap:6px;align-items:center;padding:5px 0}
+.cnt .nmx{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt b{text-align:center;font-size:1.3rem}
+.cnt .btn{padding:0;min-height:44px;font-size:1.3rem}
+.cnt .btn.rest{font-size:.82rem;padding:0 12px}
+.fin{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:5px 0;font-weight:600}
+.fin bdi{min-width:48px;text-align:center}
+.left{font-size:.9rem;color:var(--brass-hi);font-weight:600}
+/* الجولات */
+.hist li{grid-template-columns:24px repeat(var(--n),1fr) 40px}
+.hist li .tag{grid-column:1/-2;grid-row:1;margin:0;text-align:start;font-size:.78rem}
+.hist li button{grid-column:-2/-1;grid-row:1/3;min-height:40px}
+.hist li .v bdi{font-size:.92rem;color:var(--paper)}.hist li .v .minus{color:#8fe0b4}.hist li .v .plus{color:#ff9d8a}
+.hist:empty{display:none}
+.minus{color:#8fe0b4}.plus{color:#ff9d8a}
+.rank{list-style:none;padding:0;margin:0;width:min(340px,90vw);display:grid;gap:6px}
+.rank li{display:grid;grid-template-columns:1fr auto 64px;gap:12px;align-items:center;padding:9px 14px;border-radius:12px;background:#0006;border:1px solid var(--line);text-align:start}
+[hidden]{display:none!important}
+/* التلفونات القصيرة: كل شي بشاشة وحدة */
+@media (max-height:740px){.queen{padding:5px 0}.queen .qh{margin-bottom:3px}.queen .ann{min-height:32px;padding:3px 12px}.queen .pick .chip{min-height:38px}.qrow{margin-bottom:6px}.wide{margin-top:6px;min-height:42px}.writing .team .sub{display:none}}
+</style>
+<link rel="stylesheet" href="/theme/diwan.css">
+<script defer src="/theme/diwan.js"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ديوان المدلل">
+<meta property="og:title" content="ديوان المدلل">
+<meta property="og:description" content="قيد تركس.">
+<meta property="og:url" content="https://ha-games.habeeb3.workers.dev/trix/">
+<meta property="og:image" content="https://ha-games.habeeb3.workers.dev/og.jpg?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_KW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ha-games.habeeb3.workers.dev/og.jpg?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="icon" href="/app-icon-192.png?v=3" type="image/png" sizes="192x192">
+<meta name="apple-mobile-web-app-title" content="ديوان المدلل">
+</head>
+<body data-diwan-page="score">
+<main>
+  <header class="hd"><h1>قيد تركس</h1><a class="back" href="/">→ الديوان</a></header>
+  <section class="board" id="board"></section>
+  <section class="panel" id="entry"></section>
+  <section class="panel grow" id="log">
+    <h2>الجولات</h2>
+    <ul class="hist" id="hist"></ul>
+    <p class="muted small" id="empty">ما في جولات للحين.</p>
+    <div class="row" style="margin-top:10px"><button class="btn sm" id="undo">↶ تراجع</button><button class="btn sm red" id="reset">قيد جديد</button></div>
+  </section>
+</main>
+<script>
+"use strict";
+const KEY="diwan.trix.v2",KINGS=4,PER=5,TOTAL=KINGS*PER,CARDS=13;
+const REQS=[["king","الشايب"],["queens","بنات"],["trix","تركس"],["dimen","ديمن"],["tricks","لطوش"]];
+// كل شي يزيد القيد إلا التركس ينقصه. المعلون دبل، وآخر كرت غلام = 300 مهما كان المركز
+const PTS={king:75,queen:25,dimen:10,tricks:15,trix:[200,150,100,50],jack:300};
+const SUITS=[["♥","حاس",1],["♦","ديمن",1],["♣","كلفس",0],["♠","سبيت",0]],PLACES=["الأول","الثاني","الثالث","الرابع"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>n>0?"+"+n:n<0?"\u2212"+(-n):"0";
+const num=n=>`<bdi class="n ${n<0?"minus":n>0?"plus":""}">${fmt(n)}</bdi>`;
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&Array.isArray(s.seats)&&Array.isArray(s.rounds)?s:null}catch{return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// seats: الأسماء حسب القعدة، كل واحد على يمين اللي قبله. first: منو أول مملكة
+let S=load()||{seats:["","","",""],first:0,mode:"solo",on:false,rounds:[]};
+let F=null; // الجولة اللي قاعد تنكتب {req, edit, ...}
+const seatName=i=>S.seats[i].trim()||`لاعب ${i+1}`;
+const order=()=>[0,1,2,3].map(k=>seatName((S.first+k)%4)); // ترتيب الممالك
+const team=()=>S.mode==="team";
+const units=order; // كل واحد قيده بروحه، حتى بالربع
+const mate=i=>(i+2)%4; // رفيجه اللي مقابله
+// الربع: الأخير (أعلى قيد) يسحب رفيجه ويخسرون. ترجع الأخير، أو -1 إذا التعادل على الأخير بين الربعين
+const last=t=>{const m=Math.max(...t),x=[0,1,2,3].filter(i=>t[i]===m);return x.every(i=>i%2===x[0]%2)?x[0]:-1};
+const tot=i=>S.rounds.reduce((a,r)=>a+calc(r)[i],0);
+const done=()=>S.rounds.length>=TOTAL;
+function sfx(type){try{const c=sfx.c||(sfx.c=new(window.AudioContext||window.webkitAudioContext)());const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type="triangle";o.frequency.setValueAtTime(type==="win"?520:type==="undo"?240:420,t);if(type==="win")o.frequency.exponentialRampToValueAtTime(880,t+.35);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+(type==="win"?.6:.15));o.connect(g).connect(c.destination);o.start();o.stop(t+.7)}catch{}}
+function calc(r){
+  const p=units().map(()=>0);
+  if(r.req==="king")p[r.who]+=PTS.king*(r.ann?2:1);
+  else if(r.req==="queens")r.q.forEach(x=>p[x.who]+=PTS.queen*(x.ann?2:1));
+  else if(r.req==="trix")r.fin.forEach((pl,k)=>p[pl]-=r.jack.includes(pl)?PTS.jack:PTS.trix[k]);
+  else r.c.forEach((n,i)=>p[i]+=n*PTS[r.req]);
+  return p;
+}
+const blank=req=>({req,who:null,ann:false,q:SUITS.map(()=>({who:null,ann:false})),fin:[],jack:[],c:units().map(()=>0)});
+function ready(f){
+  if(f.req==="king")return f.who!==null;
+  if(f.req==="queens")return f.q.every(x=>x.who!==null);
+  if(f.req==="trix")return f.fin.length===4;
+  return f.c.reduce((a,b)=>a+b,0)===CARDS;
+}
+const label=q=>REQS.find(r=>r[0]===q)[1];
+function render(bump){
+  $("#board").hidden=!S.on;$("#log").hidden=!S.on||!!F;
+  if(!S.on){setup();return}
+  const u=units(),t=u.map((_,i)=>tot(i)),n=S.rounds.length,min=Math.min(...t),k=done()?-1:Math.floor(n/PER);
+  $("#board").className="board p4";
+  const L=team()&&n?last(t):-1,sub=i=>team()?(L<0?"":i===L||t[i]===t[L]?"🔻 الأخير":i===mate(L)?"مسحوب معاه":""):n&&t[i]===min&&t.filter(v=>v===min).length===1?"👑 متقدم":"";
+  $("#board").innerHTML=u.map((x,i)=>`<div class="team c${team()?i%2:i} ${k===i?"king":""}">
+    <div class="who">${esc(x)}</div><div class="tot ${bump&&bump[i]?"bump":""}">${fmt(t[i])}</div><div class="sub">${sub(i)||"&nbsp;"}</div></div>`).join("");
+  document.body.classList.toggle("writing",!!F);
+  $("#hist").style.setProperty("--n",u.length);
+  $("#hist").innerHTML=S.rounds.map((r,i)=>`<li><span class="tag">مملكة ${esc(order()[Math.floor(i/PER)])} · <b>${label(r.req)}</b></span><span class="n">${i+1}</span>${calc(r).map(v=>`<span class="v">${num(v)}</span>`).join("")}<button data-ed="${i}" aria-label="عدّل الجولة ${i+1}">✎</button></li>`).reverse().join("");
+  $("#empty").hidden=n>0;$("#undo").disabled=!n;
+  entry();
+}
+/* الأسماء ومنو أول مملكة */
+function setup(){
+  const E=$("#entry"),line=()=>{const o=order();return`ترتيب الممالك: <b>${o.map(esc).join("</b> ثم <b>")}</b>`+(team()?`<br>الربع: <b>${esc(o[0])} و${esc(o[2])}</b> ضد <b>${esc(o[1])} و${esc(o[3])}</b>`:"")};
+  E.innerHTML=`<div class="two"><button class="btn chip ${team()?"":"on"}" data-mode="solo">فردي</button><button class="btn chip ${team()?"on":""}" data-mode="team">ربع</button></div>
+    <h2 style="margin:14px 0 0">الأسماء حسب القعدة، كل واحد على يمين اللي قبله</h2>
+    ${S.seats.map((s,i)=>`<div class="seat"><input data-seat="${i}" value="${esc(s)}" maxlength="10" placeholder="لاعب ${i+1}" aria-label="اسم اللاعب ${i+1}" autocomplete="off"><button class="chip ${S.first===i?"on":""}" data-first="${i}" aria-pressed="${S.first===i}">أول مملكة</button></div>`).join("")}
+    <p class="order" id="ord">${line()}</p><button class="btn primary wide" id="go">ابدا القيد</button>`;
+  E.querySelectorAll("[data-seat]").forEach(x=>x.oninput=()=>{S.seats[+x.dataset.seat]=x.value;save();$("#ord").innerHTML=line()});
+  E.querySelectorAll("[data-first]").forEach(b=>b.onclick=()=>{S.first=+b.dataset.first;save();setup()});
+  E.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;save();setup()});
+  $("#go").onclick=()=>{const o=order();if(new Set(o).size<4){toast("فيه اسمين نفس الشي، غيّر واحد");return}S.on=true;S.rounds=[];F=null;save();sfx("add");render()};
+}
+function entry(){
+  const E=$("#entry"),n=S.rounds.length;
+  if(!F&&done()){E.innerHTML=`<div class="qrow"><p class="q">خلصت الـ ${TOTAL} جولة</p></div><button class="btn primary wide" id="res" style="margin:0">شوف النتيجة</button>`;$("#res").onclick=result;return}
+  const at=F&&F.edit!==undefined?F.edit:n,k=Math.floor(at/PER),used=S.rounds.slice(k*PER,k*PER+PER).map(r=>r.req);
+  if(!F){
+    E.innerHTML=`<div class="qrow"><p class="q">مملكة ${esc(order()[k])}… شنو طلبه؟</p><span class="muted small">الجولة ${n+1} من ${TOTAL}</span></div>
+      <div class="reqs">${REQS.map(([q,l])=>`<button class="btn" data-req="${q}" ${used.includes(q)?"disabled":""}>${l}${used.includes(q)?"<small>✓ انلعب</small>":""}</button>`).join("")}</div>`;
+    E.querySelectorAll("[data-req]").forEach(b=>b.onclick=()=>{F=blank(b.dataset.req);render()});return;
+  }
+  const u=units(),chips=(sel,attr)=>u.map((x,i)=>`<button class="chip ${sel===i?"on":""}" ${attr} data-u="${i}" aria-pressed="${sel===i}">${esc(x)}</button>`).join("");
+  let b="";
+  if(F.req==="king"){
+    b=`<p class="left" style="margin:0 0 8px">منو أكل الشايب؟</p><div class="pick lg">${chips(F.who,"data-king")}</div><button class="chip ann ${F.ann?"on":""}" id="kann" aria-pressed="${F.ann}" style="width:100%;margin-top:8px;min-height:46px">${F.ann?"✓ معلون (150)":"معلون؟"}</button>`;
+  }else if(F.req==="queens"){
+    b=SUITS.map(([s,l,red],i)=>`<div class="queen"><div class="qh"><span>بنت ${l} <span class="${red?"red":""}">${s}</span></span><button class="chip ann ${F.q[i].ann?"on":""}" data-qa="${i}" aria-pressed="${F.q[i].ann}">${F.q[i].ann?"✓ معلونة":"معلونة؟"}</button></div><div class="pick" style="--n:${u.length}">${chips(F.q[i].who,`data-q="${i}"`)}</div></div>`).join("");
+  }else if(F.req==="trix"){
+    const o=order();
+    b=F.fin.map((p,i)=>`<div class="fin"><span>${PLACES[i]}: ${esc(o[p])}</span><button class="chip ann ${F.jack.includes(p)?"on":""}" data-jk="${p}" aria-pressed="${F.jack.includes(p)}">${F.jack.includes(p)?"✓ آخره غلام":"آخره غلام؟"}</button>${num(-(F.jack.includes(p)?PTS.jack:PTS.trix[i]))}</div>`).join("");
+    if(F.fin.length<4)b+=`<p class="left" style="margin:8px 0">منو خلص ${PLACES[F.fin.length]}؟</p><div class="pick lg">${o.map((x,i)=>F.fin.includes(i)?"":`<button class="chip" data-fin="${i}">${esc(x)}</button>`).join("")}</div>`;
+    if(F.fin.length)b+=`<button class="btn sm" id="refin" style="margin-top:8px">↶ عدّل الترتيب</button>`;
+  }else{
+    const left=CARDS-F.c.reduce((a,x)=>a+x,0);
+    b=`<p class="left" style="margin:0 0 4px">${F.req==="dimen"?"جم ديمن أكل كل واحد؟":"جم لطش أخذ كل واحد؟"} · ${left?`باقي ${left}`:"✓ كملوا 13"}</p>`+u.map((x,i)=>`<div class="cnt"><span class="nmx">${esc(x)}</span><button class="btn" data-d="1" data-u="${i}" ${left?"":"disabled"} aria-label="زيد ${esc(x)}">+</button><b>${F.c[i]}</b><button class="btn" data-d="-1" data-u="${i}" ${F.c[i]?"":"disabled"} aria-label="نقص ${esc(x)}">−</button><button class="btn rest" data-rest="${i}" ${left?"":"disabled"}>الباقي</button></div>`).join("");
+  }
+  const ok=ready(F);
+  E.innerHTML=`<div class="qrow"><p class="q">${label(F.req)} <span class="muted small">· مملكة ${esc(order()[k])}</span></p><button class="btn sm" id="bk">رجوع</button></div><div>${b}</div><button class="btn primary wide" id="rec" ${ok?"":"disabled"}>${F.edit!==undefined?"احفظ التعديل":"سجّل"}</button>`;
+  const on=(s,f)=>E.querySelectorAll(s).forEach(x=>x.onclick=()=>{f(x.dataset);entry()});
+  on("[data-king]",d=>F.who=+d.u);on("#kann",()=>F.ann=!F.ann);
+  on("[data-q]",d=>F.q[+d.q].who=+d.u);on("[data-qa]",d=>F.q[+d.qa].ann=!F.q[+d.qa].ann);
+  on("[data-fin]",d=>{F.fin.push(+d.fin);if(F.fin.length===3)F.fin.push([0,1,2,3].find(i=>!F.fin.includes(i)))});
+  on("[data-jk]",d=>{const p=+d.jk;F.jack=F.jack.includes(p)?F.jack.filter(x=>x!==p):[...F.jack,p]});
+  on("#refin",()=>{F.fin=[];F.jack=[]});
+  on("[data-d]",d=>F.c[+d.u]+=+d.d);
+  on("[data-rest]",d=>F.c[+d.rest]+=CARDS-F.c.reduce((a,x)=>a+x,0));
+  $("#bk").onclick=()=>{F=null;render()};
+  $("#rec").onclick=()=>{
+    if(!ready(F))return;
+    const {edit,...r}=F,p=calc(r);F=null;
+    if(edit!==undefined)S.rounds[edit]=r;else S.rounds.push(r);
+    save();sfx("add");render(p.map(Boolean));if(done())result();
+  };
+}
+function result(){
+  const o=units(),t=o.map((_,i)=>tot(i)),L=team()?last(t):-1;
+  // فردي: الماينس فايز. ربع: ربع الأخير خسران والربع الثاني فايز
+  const st=i=>team()?(L<0?0:i%2===L%2?-1:1):-Math.sign(t[i]);
+  const r=o.map((x,i)=>({x,t:t[i],s:st(i)})).sort((a,b)=>a.t-b.t),w=r.filter(a=>a.s>0);
+  const big=team()?(L<0?"تعادل على الأخير!":`${w.map(a=>esc(a.x)).join(" و")} فازوا! 🎉`):w.length?"مبروك للفايز! 🎉":"محد طلع بالماينس";
+  const why=team()&&L>=0?`الأخير ${esc(o[L])} وسحب معاه ${esc(o[mate(L)])}`:`خلصت الـ ${TOTAL} جولة`;
+  const d=document.createElement("div");d.className="win";
+  d.innerHTML=`<div class="muted">${why}</div><div class="big" style="font-size:clamp(1.5rem,7.5vw,2.2rem)">${big}</div><ul class="rank">${r.map(a=>`<li><b>${esc(a.x)}</b>${num(a.t)}<span class="${a.s>0?"minus":a.s<0?"plus":"muted"}">${a.s>0?"فايز":a.s<0?"خسران":team()?"تعادل":"صفر"}</span></li>`).join("")}</ul><div class="row" style="width:min(340px,90vw)"><button class="btn" data-x="close">شوف القيد</button><button class="btn primary" data-x="new">قيد جديد</button></div>`;
+  d.querySelector('[data-x="close"]').onclick=()=>d.remove();d.querySelector('[data-x="new"]').onclick=()=>{d.remove();fresh()};
+  document.body.append(d);if(w.length){sfx("win");confetti()}
+}
+function fresh(){S.on=false;S.rounds=[];F=null;save();render()} // الأسماء تبقى
+function ask(q,sub,yes,fn){
+  const d=document.createElement("div");d.className="win";
+  d.innerHTML=`<div class="big" style="font-size:1.7rem">${q}</div><p class="muted" style="max-width:300px;margin:0">${sub}</p><div class="row" style="width:min(320px,90vw)"><button class="btn" data-x="no">لا، كمّل</button><button class="btn red" data-x="yes">${yes}</button></div>`;
+  d.querySelector('[data-x="no"]').onclick=()=>d.remove();d.querySelector('[data-x="yes"]').onclick=()=>{d.remove();fn()};document.body.append(d);
+}
+$("#undo").onclick=()=>{if(!S.rounds.length)return;S.rounds.pop();save();sfx("undo");render()};
+$("#reset").onclick=()=>S.rounds.length?ask("تبدا قيد جديد؟","الجولات الحالية بتنمسح، والأسماء تبقى.","إي، قيد جديد",fresh):fresh();
+$("#hist").onclick=e=>{const b=e.target.closest("[data-ed]");if(!b)return;const i=+b.dataset.ed;F={...JSON.parse(JSON.stringify(S.rounds[i])),edit:i};render()};
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),1600)}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.className="conf";c.width=innerWidth;c.height=innerHeight;document.body.append(c);const x=c.getContext("2d"),cols=["#e9c46a","#7fc4ae","#efe3c8","#d06c58"];const P=Array.from({length:120},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*3,r:3+Math.random()*4,a:Math.random()*6,col:cols[Math.random()*4|0]}));let f=0;(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.col;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});if(++f<240)requestAnimationFrame(d);else c.remove()})()}
+render();
+</script>
+</body>
+</html>
