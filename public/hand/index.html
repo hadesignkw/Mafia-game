@@ -36,8 +36,10 @@
 .rt b{color:var(--brass-hi);font-weight:700;white-space:nowrap}.rt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rt i{font-style:normal;color:var(--brass-hi);margin-inline-start:auto;transition:transform .2s}.open .rt i{transform:rotate(180deg)}
 .bd{padding:0 12px 4px;animation:rin .3s cubic-bezier(.2,.8,.2,1) both}
-.ty{margin:2px 0 6px;font-size:.82rem;color:#d5cdb9}.rt span{font-weight:700;font-size:.92rem}.rt .us{color:var(--us)}.rt .them{color:var(--them)}
-.hist:empty{display:none}
+.ty{margin:2px 0 6px;font-size:.82rem;color:#d5cdb9}.rt span{font-weight:700;font-size:.92rem}.rt em{font-style:normal;font-weight:600;font-size:.85rem;color:var(--paper);background:#ffffff14;border-radius:99px;padding:1px 10px;white-space:nowrap}.rt .us{color:var(--us)}.rt .them{color:var(--them)}
+.hist:empty{display:none}.grow .row{margin-top:auto!important;padding-top:10px;flex:0 0 auto}
+.ed{font:600 .8rem var(--body);color:var(--brass-hi);background:#ffffff0f;border:1px solid var(--line);border-radius:10px;min-height:38px;padding:4px 12px;cursor:pointer}.bd .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px}.bd .ft .ty{margin:0}.bd .ed{margin-inline-start:auto}
+.hist li .ed{color:var(--brass-hi);font-size:.8rem}
 .zat{border-color:#d06c58;color:#ffd8cf}
 .team .sub.need{color:var(--brass-hi);font-weight:600;font-size:.8rem;line-height:1.7}.team .tie{color:#c9cfca;font-weight:400}
 .dn{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;font-size:.88rem;border-radius:14px;background:#0006;border:1px solid var(--line);font-weight:600;cursor:pointer}
@@ -110,7 +112,9 @@ function need(gap){
 }
 // منو هند: اللي نقص قيده بروحه (اليدوي ممكن ما يبين منو)
 const winner=r=>r.p[0]<0&&r.p[1]>=0?0:r.p[1]<0&&r.p[0]>=0?1:-1;
-const kind=r=>{const t=(r.tag||"").split(" · "),l=t[t.length-1];return t[0]+(t.length>2&&l.includes("نازل")?" · "+l:"")};
+// نوع الهند جنب رقم الجولة، والنازل داخل الكرت
+const kind=r=>{const t=(r.tag||"").split(" · ")[0];return t==="يدوي"?"":t.replace("هند ","")};
+const down=r=>{const t=(r.tag||"").split(" · "),l=t[t.length-1];return t.length>2&&l.includes("نازل")?l:""};
 let openR=-1,openN=-1; // الكرت المفتوح بالجولات
 function hist(){
   // كل جولة: جم كان القيد قبلها، وجم انحسب فيها، وجم صار بعدها
@@ -118,7 +122,7 @@ function hist(){
   if(openN!==S.rounds.length){openN=S.rounds.length;openR=openN-1} // جولة جديدة: تنفتح بروحها ويتسكر اللي قبلها
   $("#hist").innerHTML=S.rounds.map((r,k)=>{
     const on=k===openR,w=winner(r),rows=[0,1].map(i=>{const was=run[i];run[i]+=r.p[i];return`<div class="rr ${i?"them":"us"}"><span>${esc(S.names[i])}</span><bdi>${was}</bdi><bdi>${fmt(r.p[i])}</bdi><bdi class="now">${run[i]}</bdi></div>`}).join("");
-    return`<li class="${on?"open":""}"><button class="rt" data-r="${k}" aria-expanded="${on}"><b>الجولة ${k+1}</b><span class="${w<0?"":w?"them":"us"}">${w<0?"تسجيل يدوي":"هند "+esc(S.names[w])}</span><i>▾</i></button>${on?`<div class="bd"><div class="rr rh"><span></span><span>كان</span><span>الجولة</span><span>صار</span></div>${rows}<p class="ty">${esc(kind(r))}</p></div>`:""}</li>`}).reverse().join("");
+    return`<li class="${on?"open":""}"><button class="rt" data-r="${k}" aria-expanded="${on}"><b>الجولة ${k+1}</b>${kind(r)?`<em>${esc(kind(r))}</em>`:""}<span class="${w<0?"":w?"them":"us"}">${w<0?"تسجيل يدوي":"هند "+esc(S.names[w])}</span><i>▾</i></button>${on?`<div class="bd"><div class="rr rh"><span></span><span>كان</span><span>الجولة</span><span>صار</span></div>${rows}<div class="ft">${down(r)?`<p class="ty">${esc(down(r))}</p>`:""}<button class="ed" data-ed="${k}">تعديل</button></div></div>`:""}</li>`}).reverse().join("");
 }
 function render(bump){
   const t=[tot(0),tot(1)],lead=t[0]===t[1]?-1:t[0]<t[1]?0:1;
@@ -133,19 +137,20 @@ function render(bump){
 }
 function renderEntry(){
   const E=$("#entry"),n=S.rounds.length;
-  if(S.over){E.innerHTML=`<p class="q">خلصت اللعبة</p><button class="btn primary" style="width:100%" id="again">قيد جديد</button>`;$("#again").onclick=newGame;return}
-  const head=`<h2>الجولة ${n+1} من ${ROUNDS}</h2><div class="tabs"><button class="chip ${S.mode==="ready"?"on":""}" data-mode="ready">جاهز</button><button class="chip ${S.mode==="manual"?"on":""}" data-mode="manual">يدوي</button></div>`;
+  const ed=F.edit!==undefined,mode=ed?F.mode:S.mode,keep=ed?{edit:F.edit,mode}:{};
+  if(S.over&&!ed){E.innerHTML=`<p class="q">خلصت اللعبة</p><button class="btn primary" style="width:100%" id="again">قيد جديد</button>`;$("#again").onclick=newGame;return}
+  const head=(ed?`<div class="qrow"><h2 style="margin:0">تعديل الجولة ${F.edit+1}</h2><button class="btn sm" id="edx">إلغاء</button></div>`:`<h2>الجولة ${n+1} من ${ROUNDS}</h2>`)+`<div class="tabs"><button class="chip ${mode==="ready"?"on":""}" data-mode="ready">جاهز</button><button class="chip ${mode==="manual"?"on":""}" data-mode="manual">يدوي</button></div>`;
   let body="";
-  if(S.mode==="manual"){
+  if(mode==="manual"){
     body=`<div class="row">${[0,1].map(i=>`<label class="f"><span>${esc(S.names[i])}</span><div class="pm" data-pm="${i}"><button class="btn chip on" data-s="1">+ زايد</button><button class="btn chip" data-s="-1">− ناقص</button></div><input class="num" id="m${i}" type="number" inputmode="numeric" min="0" placeholder="0"></label>`).join("")}</div>
-      <div class="row" style="margin-top:10px"><button class="btn primary" id="madd">سجّل</button></div>`;
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="madd">${ed?"احفظ التعديل":"سجّل"}</button></div>`;
   }else if(F.step==="start"){
     body=`<button class="btn primary" data-go="who" style="width:100%;min-height:48px;font-size:1.05rem">هند</button>`;
   }else if(F.step==="who"){
-    body=`<p class="q">منو هند؟</p><div class="big2">${[0,1].map(i=>`<button class="btn chip ${i?"them":"us"}" data-team="${i}" style="border-radius:14px">${esc(S.names[i])}</button>`).join("")}</div><button class="btn sm" data-go="start" style="margin-top:10px">رجوع</button>`;
+    body=`<p class="q">منو هند؟</p><div class="big2">${[0,1].map(i=>`<button class="btn chip ${i?"them":"us"}" data-team="${i}" style="border-radius:14px">${esc(S.names[i])}</button>`).join("")}</div>${ed?"":'<button class="btn sm" data-go="start" style="margin-top:10px">رجوع</button>'}`;
   }else if(F.step==="type"){
     body=`<div class="qrow"><p class="q">${esc(S.names[F.team])} هند… شنو نوعه؟</p><button class="btn sm" data-go="who">رجوع</button></div>
-      <div class="types">${TYPES.map(t=>{const p=calc({...F,type:t[0],down:false});return`<button class="btn" data-type="${t[0]}">${t[1]}<small><bdi class="n">${fmt(p[F.team])}</bdi> / <bdi class="n">${fmt(p[1-F.team])}</bdi></small></button>`}).join("")}<button class="btn zat" data-zat="1">زات<small>تخلص اللعبة</small></button></div>`;
+      <div class="types">${TYPES.map(t=>{const p=calc({...F,type:t[0],down:false});return`<button class="btn" data-type="${t[0]}">${t[1]}<small><bdi class="n">${fmt(p[F.team])}</bdi> / <bdi class="n">${fmt(p[1-F.team])}</bdi></small></button>`}).join("")}${ed?"":'<button class="btn zat" data-zat="1">زات<small>تخلص اللعبة</small></button>'}</div>`;
   }else if(F.step==="down"){
     const tl=TYPES.find(t=>t[0]===F.type)[1];
     body=`<div class="qrow"><p class="q">${tl} · ${esc(S.names[F.team])}… فيه نزول من ${esc(S.names[1-F.team])}؟</p><button class="btn sm" data-go="type">رجوع</button></div>
@@ -161,9 +166,9 @@ function renderEntry(){
       <button class="btn primary" id="rec" style="width:100%">سجّل</button>`;
   }
   E.innerHTML=head+`<div class="step">${body}</div>`;
-  E.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;F={step:"start"};save();renderEntry()});
+  E.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(ed)F={step:"who",edit:F.edit,mode:b.dataset.mode};else{S.mode=b.dataset.mode;F={step:"start"};save()}renderEntry()});
   E.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{F.step=b.dataset.go;renderEntry()});
-  E.querySelectorAll("[data-team]").forEach(b=>b.onclick=()=>{F={step:"type",team:+b.dataset.team,down:false,both:false,pts:[""]};renderEntry()});
+  E.querySelectorAll("[data-team]").forEach(b=>b.onclick=()=>{F={...keep,step:"type",team:+b.dataset.team,down:false,both:false,pts:[""]};renderEntry()});
   const tag=()=>{const tl=TYPES.find(x=>x[0]===F.type)[1];return`${tl} · ${S.names[F.team]}${F.down?(F.both?" · ثنينهم نازلين":" · واحد نازل"):""}`};
   E.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{F.type=b.dataset.type;F.down=false;F.step="down";renderEntry()});
   E.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>{if(b.dataset.dn==="no"){F.down=false;addRound(calc(F),tag());return}F.down=true;F.step="howmany";renderEntry()});
@@ -172,9 +177,13 @@ function renderEntry(){
   const rec=$("#rec");if(rec)rec.onclick=()=>{if(F.pts[0]===""){toast(F.both?"اكتب جم بيدهم":"اكتب جم بيد اللي نازل");return}addRound(calc(F),tag())};
   E.querySelectorAll("[data-zat]").forEach(b=>b.onclick=()=>doZat(F.team));
   E.querySelectorAll(".pm").forEach(g=>g.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{g.querySelectorAll("[data-s]").forEach(x=>x.classList.toggle("on",x===b));g.classList.toggle("neg",b.dataset.s==="-1")}));
+  const edx=$("#edx");if(edx)edx.onclick=()=>{F={step:"start"};renderEntry()};
+  if(ed&&mode==="manual")[0,1].forEach(i=>{const v=S.rounds[F.edit].p[i];$("#m"+i).value=Math.abs(v);if(v<0)E.querySelector(`[data-pm="${i}"] [data-s="-1"]`).click()});
   const madd=$("#madd");if(madd)madd.onclick=()=>{const v=[0,1].map(i=>{const x=Math.abs(parseInt($("#m"+i).value,10)||0);return E.querySelector(`[data-pm="${i}"]`).classList.contains("neg")?-x:x});if(!v[0]&&!v[1]){toast("اكتب النقاط أول");return}addRound(v,"يدوي")};
 }
-function addRound(p,tag){S.rounds.push({p,tag});F={step:"start"};save();sfx("add");render([!!p[0],!!p[1]]);if(S.rounds.length>=ROUNDS)finish()}
+function addRound(p,tag){
+  if(F.edit!==undefined){const k=F.edit;S.rounds[k]={p,tag};F={step:"start"};openR=k;save();sfx("add");render([1,1]);if(S.over)showWin();return} // اللي بعدها ينحسب بروحه
+  S.rounds.push({p,tag});F={step:"start"};save();sfx("add");render([!!p[0],!!p[1]]);if(S.rounds.length>=ROUNDS)finish()}
 function doZat(tm){S.zat=tm;save();finish()}
 function finish(){S.over=true;save();render();showWin()}
 function showWin(){
@@ -189,13 +198,14 @@ function showWin(){
 function newGame(){S.rounds=[];S.over=false;S.zat=null;F={step:"start"};save();render()}
 $("#undo").onclick=()=>{if(S.zat!==null&&S.zat!==undefined){S.zat=null}else if(S.rounds.length)S.rounds.pop();else return;S.over=false;F={step:"start"};save();sfx("undo");render()};
 $("#reset").onclick=()=>{if(S.rounds.length&&!confirm("تبي تبدا قيد جديد؟ الجولات الحالية بتنمسح."))return;newGame()};
-$("#hist").onclick=e=>{const t=e.target.closest("[data-r]");if(t){const k=+t.dataset.r;openR=openR===k?-1:k;hist();return}};
+$("#hist").onclick=e=>{const t=e.target.closest("[data-r]");if(t){const k=+t.dataset.r;openR=openR===k?-1:k;hist();return}
+  const b=e.target.closest("[data-ed]");if(!b)return;const k=+b.dataset.ed;F={step:"who",edit:k,mode:(S.rounds[k].tag||"")==="يدوي"?"manual":"ready"};renderEntry()};
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),1600)}
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.className="conf";c.width=innerWidth;c.height=innerHeight;document.body.append(c);const x=c.getContext("2d"),cols=["#e9c46a","#7fc4ae","#efe3c8","#d06c58"];const P=Array.from({length:120},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*3,r:3+Math.random()*4,a:Math.random()*6,col:cols[Math.random()*4|0]}));let f=0;(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.col;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});if(++f<240)requestAnimationFrame(d);else c.remove()})()}
 render();
 Share.init({fresh:()=>{document.querySelectorAll(".win:not(.sh-p)").forEach(d=>d.remove());newGame()},kind:"hand",key:BASE,get:()=>({...S,mode:"ready"}),set:s=>{s.mode=S.mode;
   const was=S.over,n=S.rounds.length,o=[tot(0),tot(1)];S=s;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
-  if(n!==S.rounds.length||S.over)F={step:"start"};
+  if(F.edit!==undefined?F.edit>=S.rounds.length:n!==S.rounds.length||S.over)F={step:"start"};
   render([0,1].map(i=>tot(i)!==o[i]));
   if(!S.over)document.querySelectorAll(".win.done").forEach(d=>d.remove());else if(!was)showWin();
 }});

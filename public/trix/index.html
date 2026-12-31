@@ -64,11 +64,11 @@
 .kg>button i{font-style:normal;color:var(--brass-hi);transition:transform .2s}
 .kg.open>button i{transform:rotate(180deg)}
 .kg ul{list-style:none;margin:0;padding:0 12px 6px;animation:rin .3s cubic-bezier(.2,.8,.2,1) both}
-.kg li{display:grid;grid-template-columns:repeat(4,1fr) 40px;align-items:center;gap:2px 6px;padding:7px 0;border-top:1px solid #ffffff14;text-align:center}
+.kg li{display:grid;grid-template-columns:repeat(4,1fr) 62px;align-items:center;gap:2px 6px;padding:7px 0;border-top:1px solid #ffffff14;text-align:center}
 .kg li.hdr{font-size:.75rem;color:#b9c0bb;padding:5px 0}.kg li.hdr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kg .what{grid-column:1/5;text-align:start;font-size:.8rem;line-height:1.6;color:#d5cdb9}.kg .what b{color:var(--brass-hi);font-size:.9rem}
 .kg .v{font-size:.92rem;font-weight:700}
-.kg li button{grid-column:5;grid-row:1/3;min-height:44px;background:none;border:0;color:#b9c0bb;font-size:1.1rem;cursor:pointer}
+.ed{font:600 .8rem var(--body);color:var(--brass-hi);background:#ffffff0f;border:1px solid var(--line);border-radius:10px;min-height:38px;padding:4px 12px;cursor:pointer}.kg .ed{grid-column:5;grid-row:1/3;padding:4px 6px}
 .kg p{margin:0;padding:0 12px 10px}
 .minus{color:#8fe0b4}.hist li .v .plus{color:#ff9d8a}
 .hist:empty{display:none}
@@ -166,7 +166,7 @@ function kings(){
   const o=order(),top=done()?KINGS-1:cur();let h="";
   for(let k=top;k>=0;k--){
     const rs=S.rounds.slice(k*PER,k*PER+PER),is=open===k;
-    h+=`<div class="kg ${is?"open":""}"><button data-kg="${k}" aria-expanded="${is}">مملكة ${esc(o[k])}<span>${rs.length===PER?"✓ خلصت":`${rs.length} من ${PER}`}</span><i>▾</i></button>${!is?"":rs.length?`<ul><li class="hdr">${o.map(x=>`<span>${esc(x)}</span>`).join("")}</li>${rs.map((r,i)=>`<li><span class="what"><b>${label(r.req)}</b> · ${what(r)}</span>${calc(r).map(v=>`<span class="v">${num(v)}</span>`).join("")}<button data-ed="${k*PER+i}" aria-label="عدّل ${label(r.req)}">✎</button></li>`).reverse().join("")}</ul>`:'<p class="muted small">ما انلعب فيها شي للحين.</p>'}</div>`;
+    h+=`<div class="kg ${is?"open":""}"><button data-kg="${k}" aria-expanded="${is}">مملكة ${esc(o[k])}<span>${rs.length===PER?"✓ خلصت":`${rs.length} من ${PER}`}</span><i>▾</i></button>${!is?"":rs.length?`<ul><li class="hdr">${o.map(x=>`<span>${esc(x)}</span>`).join("")}</li>${rs.map((r,i)=>`<li><span class="what"><b>${label(r.req)}</b> · ${what(r)}</span>${calc(r).map(v=>`<span class="v">${num(v)}</span>`).join("")}<button class="ed" data-ed="${k*PER+i}" aria-label="تعديل ${label(r.req)}">تعديل</button></li>`).reverse().join("")}</ul>`:'<p class="muted small">ما انلعب فيها شي للحين.</p>'}</div>`;
   }
   return h;
 }
@@ -223,7 +223,7 @@ function entry(){
     b=`<p class="left" style="margin:0 0 4px">${F.req==="dimen"?"جم ديمن أكل كل واحد؟":"جم أكلة أكل كل واحد؟"} · ${left?`باقي ${left}`:"✓ كملوا 13"}</p>`+u.map((x,i)=>`<div class="cnt"><span class="nmx">${esc(x)}</span><button class="btn" data-d="1" data-u="${i}" ${left?"":"disabled"} aria-label="زيد ${esc(x)}">+</button><b>${F.c[i]}</b><button class="btn" data-d="-1" data-u="${i}" ${F.c[i]?"":"disabled"} aria-label="نقص ${esc(x)}">−</button><button class="btn rest" data-rest="${i}" ${left?"":"disabled"}>الباقي</button></div>`).join("");
   }
   const ok=ready(F);
-  E.innerHTML=`<div class="qrow"><p class="q">${label(F.req)} <span class="muted small">· مملكة ${esc(order()[k])}</span></p><button class="btn sm" id="bk">رجوع</button></div><div>${b}</div><button class="btn primary wide" id="rec" ${ok?"":"disabled"}>${F.edit!==undefined?"احفظ التعديل":"سجّل"}</button>`;
+  E.innerHTML=`<div class="qrow"><p class="q">${F.edit!==undefined?"تعديل ":""}${label(F.req)} <span class="muted small">· مملكة ${esc(order()[k])}</span></p><button class="btn sm" id="bk">رجوع</button></div><div>${b}</div><button class="btn primary wide" id="rec" ${ok?"":"disabled"}>${F.edit!==undefined?"احفظ التعديل":"سجّل"}</button>`;
   const on=(s,f)=>E.querySelectorAll(s).forEach(x=>x.onclick=()=>{f(x.dataset);entry()});
   on("[data-king]",d=>F.who=+d.u);on("#kann",()=>F.ann=!F.ann);
   on("[data-qp]",d=>F.qs[+d.qp].push(d.a==="1"));on("[data-qm]",d=>{const a=F.qs[+d.qm];a.splice(a.indexOf(d.a==="1"),1)});
@@ -267,7 +267,8 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
 render();
 Share.init({fresh:()=>{document.querySelectorAll(".win:not(.sh-p)").forEach(d=>d.remove());fresh()},kind:"trix",key:BASE,get:()=>S,set:s=>{
   const was=S.on&&done(),n=S.rounds.length,on=S.on,o=S.on?units().map((_,i)=>tot(i)):[];S=s;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
-  if(n!==S.rounds.length||on!==S.on){if(F&&S.on)toast("غيرك سجل الجولة");F=null;open=cur()}
+  if(F&&F.edit!==undefined&&S.on&&F.edit<S.rounds.length)open=Math.floor(F.edit/PER);
+  else if(n!==S.rounds.length||on!==S.on){if(F&&S.on)toast("غيرك سجل الجولة");F=null;open=cur()}
   const a=document.activeElement,at=a&&a.dataset?a.dataset.seat:null;
   render(units().map((_,i)=>tot(i)!==o[i]));
   if(at&&!S.on){const x=document.querySelector(`[data-seat="${at}"]`);x.focus();x.setSelectionRange(x.value.length,x.value.length)} // لا يضيع عليه مكان الكتابة

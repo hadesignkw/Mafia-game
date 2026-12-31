@@ -9,7 +9,8 @@
 <link rel="preload" href="/fonts/readex-pro-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/noir.css">
 <link rel="stylesheet" href="/score.css">
-<style>.match{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.mt{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px;border-radius:12px;background:#0007;border:1px solid var(--line)}.mt b{font-size:.72rem;color:var(--smoke);font-weight:600}.mt span{font-size:1rem;font-weight:700}.mt.us span{color:var(--us)}.mt.them span{color:var(--them)}</style>
+<style>.match{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.mt{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px;border-radius:12px;background:#0007;border:1px solid var(--line)}.mt b{font-size:.72rem;color:var(--smoke);font-weight:600}.mt span{font-size:1rem;font-weight:700}.mt.us span{color:var(--us)}.mt.them span{color:var(--them)}.ed{font:600 .8rem var(--body);color:var(--brass-hi);background:#ffffff0f;border:1px solid var(--line);border-radius:10px;min-height:38px;padding:4px 12px;cursor:pointer}.hist li{grid-template-columns:24px 1fr 1fr 66px}.hist li .ed{color:var(--brass-hi);font-size:.8rem}[hidden]{display:none!important}
+</style>
 <link rel="stylesheet" href="/theme/diwan.css">
 <script defer src="/theme/diwan.js"></script>
 <meta property="og:type" content="website">
@@ -33,12 +34,12 @@
   <section class="match" id="match" aria-label="الشوط والصناديق"></section>
   <section class="board" id="board"></section>
   <section class="panel">
-    <h2>الجولة <span id="rn">1</span></h2>
+    <h2 id="rt">الجولة <span id="rn">1</span></h2>
     <div class="row">
       <label class="f"><span id="lu">لنا</span><input class="num" id="iu" type="number" inputmode="numeric" min="0" placeholder="0"></label>
       <label class="f"><span id="lt">لهم</span><input class="num" id="it" type="number" inputmode="numeric" min="0" placeholder="0"></label>
     </div>
-    <div class="row" style="margin-top:10px"><button class="btn primary" id="add">سجّل</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="add">سجّل</button><button class="btn" id="edx" hidden style="flex:0 0 90px">إلغاء</button></div>
     <div class="row" style="margin-top:10px"><button class="btn sm" id="undo">↶ تراجع</button><button class="btn sm red" id="reset">لعبة جديدة</button></div>
     <div class="row" style="margin-top:8px"><button class="btn sm red" id="end">إنهاء القيد</button></div>
   </section>
@@ -55,6 +56,7 @@ const GOAL=152,BASE="diwan.baloot",KEY=Share.key(BASE);
 const $=s=>document.querySelector(s);
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch{return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}Share.push()};
+let ED=-1; // الجولة اللي قاعد تتعدل
 let S=load()||{names:["لنا","لهم"],rounds:[],over:false};
 // الشوط والصندوق: الفوز الأول شوط، والفوز وأنت عندك شوط = صندوق ويلغي شوط الخصم
 S.shoot=S.shoot||[0,0];S.box=S.box||[0,0];
@@ -71,8 +73,8 @@ function render(bump){
     <input class="nm" data-i="${i}" value="${esc(S.names[i])}" maxlength="14" aria-label="اسم الفريق">
     <div class="tot ${bump&&bump[i]?"bump":""}">${t[i]}</div><div class="sub">باقي ${Math.max(0,GOAL-t[i])}</div>
     <div class="bar"><i style="width:${Math.min(100,t[i]/GOAL*100)}%"></i></div></div>`).join("");
-  $("#lu").textContent=S.names[0];$("#lt").textContent=S.names[1];$("#rn").textContent=S.rounds.length+1;
-  $("#hist").innerHTML=S.rounds.map((r,k)=>`<li><span class="n">${k+1}</span><span class="v us">${r[0]}</span><span class="v them">${r[1]}</span><button data-del="${k}" aria-label="احذف الجولة">✕</button></li>`).reverse().join("");
+  $("#lu").textContent=S.names[0];$("#lt").textContent=S.names[1];$("#rt").firstChild.textContent=ED<0?"الجولة ":"تعديل الجولة ";$("#rn").textContent=(ED<0?S.rounds.length:ED)+1;$("#add").textContent=ED<0?"سجّل":"احفظ التعديل";$("#edx").hidden=ED<0;
+  $("#hist").innerHTML=S.rounds.map((r,k)=>`<li><span class="n">${k+1}</span><span class="v us">${r[0]}</span><span class="v them">${r[1]}</span><button class="ed" data-ed="${k}">تعديل</button></li>`).reverse().join("");
   $("#empty").hidden=S.rounds.length>0;$("#undo").disabled=!S.rounds.length;
   document.querySelectorAll("input.nm").forEach(e=>e.addEventListener("change",()=>{S.names[+e.dataset.i]=e.value.trim()||(+e.dataset.i?"لهم":"لنا");save();render()}));
 }
@@ -85,13 +87,20 @@ function showWin(){
   const d=document.createElement("div");d.className="win done";d.innerHTML=`<div class="big">${esc(S.names[w])} فازوا! 🎉</div><div class="sc">${t[0]} - ${t[1]}</div><div class="sc" style="color:var(--brass-hi)">${esc(S.names[w])}: ${tally(w)||"—"}</div><div class="row" style="width:min(320px,90vw)"><button class="btn" data-x="close">شوف القيد</button><button class="btn primary" data-x="new">لعبة جديدة</button></div>`;
   d.querySelector('[data-x="close"]').onclick=()=>d.remove();d.querySelector('[data-x="new"]').onclick=()=>{d.remove();newGame()};document.body.append(d);confetti();
 }
-function newGame(){S.rounds=[];S.over=false;S.prev=null;save();render()}
+function newGame(){if(ED>=0)stopEdit();S.rounds=[];S.over=false;S.prev=null;save();render()}
 $("#add").onclick=()=>{
   const u=parseInt($("#iu").value,10)||0,h=parseInt($("#it").value,10)||0;
   if(!u&&!h){toast("اكتب النقاط أول");return}
+  if(ED>=0){ // اللي بعدها ينحسب بروحه، والفوز والشوط يتأكد منهم من جديد
+    S.rounds[ED]=[u,h];stopEdit();if(S.over){unaward();S.over=false}
+    save();sfx("add");render([1,1]);checkWin();return;
+  }
   S.rounds.push([u,h]);$("#iu").value="";$("#it").value="";save();sfx("add");render([!!u,!!h]);checkWin();
 };
-$("#undo").onclick=()=>{if(!S.rounds.length)return;S.rounds.pop();if(S.over)unaward();S.over=false;save();sfx("undo");render()};
+function stopEdit(){ED=-1;$("#iu").value="";$("#it").value=""}
+$("#edx").onclick=()=>{stopEdit();render()};
+$("#hist").onclick=e=>{const b=e.target.closest("[data-ed]");if(!b)return;ED=+b.dataset.ed;$("#iu").value=S.rounds[ED][0];$("#it").value=S.rounds[ED][1];render()};
+$("#undo").onclick=()=>{if(!S.rounds.length)return;if(ED>=0)stopEdit();S.rounds.pop();if(S.over)unaward();S.over=false;save();sfx("undo");render()};
 $("#reset").onclick=()=>{if(S.rounds.length&&!confirm("تبي تبدا لعبة جديدة؟ الجولات الحالية بتنمسح."))return;newGame()};
 // إنهاء القيد: يمسح كل شي (الجولات والشوط والصناديق والأسماء) بعد تأكيد، ويطلع للديوان
 $("#end").onclick=()=>{
@@ -101,13 +110,13 @@ $("#end").onclick=()=>{
   d.querySelector('[data-x="yes"]').onclick=()=>{Share.end();try{localStorage.removeItem(KEY)}catch{}setTimeout(()=>location.href="/",200)};
   document.body.append(d);
 };
-$("#hist").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;if(!confirm("تحذف هالجولة؟"))return;S.rounds.splice(+b.dataset.del,1);if(S.over)unaward();S.over=false;save();render()};
 ["#iu","#it"].forEach(s=>$(s).addEventListener("keydown",e=>{if(e.key==="Enter")$("#add").click()}));
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),1600)}
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.className="conf";c.width=innerWidth;c.height=innerHeight;document.body.append(c);const x=c.getContext("2d"),cols=["#e9c46a","#7fc4ae","#efe3c8","#d06c58"];const P=Array.from({length:120},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*3,r:3+Math.random()*4,a:Math.random()*6,col:cols[Math.random()*4|0]}));let f=0;(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.col;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});if(++f<240)requestAnimationFrame(d);else c.remove()})()}
 render();
 Share.init({fresh:()=>{document.querySelectorAll(".win:not(.sh-p)").forEach(d=>d.remove());newGame()},kind:"baloot",key:BASE,get:()=>S,set:s=>{
   const was=S.over,o=[tot(0),tot(1)];S=s;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+  if(ED>=S.rounds.length)stopEdit();
   render([0,1].map(i=>tot(i)!==o[i]));
   if(!S.over)document.querySelectorAll(".win.done").forEach(d=>d.remove());else if(!was)showWin();
 }});
