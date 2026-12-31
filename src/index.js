@@ -2,7 +2,8 @@ import { DurableObject } from "cloudflare:workers";
 import { Parl } from "./parl.js";
 import { Acct, PACKS, hashPass, sha, same, rand, cleanEmail, okEmail, cleanName } from "./acct.js";
 import { Live } from "./live.js";
-export { Parl, Acct, Live };
+import { Score, KINDS } from "./score.js";
+export { Parl, Acct, Live, Score };
 
 /* =========== قوانين اللعبة =========== */
 const ROLE_N = {
@@ -195,6 +196,22 @@ export default {
       if (!/^\d{4}$/.test(code)) return new Response("bad code", { status: 400 });
       if (req.headers.get("Upgrade") !== "websocket") return new Response("websocket only", { status: 426 });
       return env.PARL.get(env.PARL.idFromName(code)).fetch(req);
+    }
+    /* ---------- القيد المشترك (بلوت، هند، تركس) ---------- */
+    if (url.pathname === "/api/score/create" && req.method === "POST") {
+      if (tooMany(req, "score", 30, 10 * 60e3)) return slow();
+      let b = null; try { const t = await req.text(); if (t.length <= 20000) b = JSON.parse(t); } catch {}
+      if (!b || !KINDS.includes(b.kind)) return json({ error: "القيد مو واضح." }, 400);
+      const id = tok().slice(0, 16), key = tok();
+      const o = await env.SCORE.get(env.SCORE.idFromName(id)).create(b.kind, b.s, key);
+      return o.ok ? json({ id, key }) : json({ error: "ما قدرت أشارك القيد، جرّب مرة ثانية." }, 400);
+    }
+    if (url.pathname === "/api/score/ws") {
+      if (tooMany(req, "scorews", 120, 60e3)) return slow();
+      const id = url.searchParams.get("id") || "";
+      if (!/^[0-9a-f]{16}$/.test(id)) return new Response("bad id", { status: 400 });
+      if (req.headers.get("Upgrade") !== "websocket") return new Response("websocket only", { status: 426 });
+      return env.SCORE.get(env.SCORE.idFromName(id)).fetch(req);
     }
     // صفحة الأدمن: الغرف الشغالة الحين. تفتح بس بالرابط السري (مفتاح ADMIN_LINK بكلاودفلير، ٢٠ حرف أو أكثر)
     if (url.pathname === "/api/admin/live" && req.method === "POST") {

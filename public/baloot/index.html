@@ -48,12 +48,13 @@
     <p class="muted small" id="empty">ما في جولات للحين.</p>
   </section>
 </main>
+<script src="/score-share.js"></script>
 <script>
 "use strict";
-const GOAL=152,KEY="diwan.baloot";
+const GOAL=152,BASE="diwan.baloot",KEY=Share.key(BASE);
 const $=s=>document.querySelector(s);
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch{return null}};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}Share.push()};
 let S=load()||{names:["لنا","لهم"],rounds:[],over:false};
 // الشوط والصندوق: الفوز الأول شوط، والفوز وأنت عندك شوط = صندوق ويلغي شوط الخصم
 S.shoot=S.shoot||[0,0];S.box=S.box||[0,0];
@@ -77,9 +78,12 @@ function render(bump){
 }
 function checkWin(){
   const t=[tot(0),tot(1)];if(S.over||Math.max(...t)<GOAL||t[0]===t[1])return;
-  const w=t[0]>t[1]?0:1;award(w);S.over=true;save();sfx("win");render();
-  const d=document.createElement("div");d.className="win";d.innerHTML=`<div class="big">${esc(S.names[w])} فازوا! 🎉</div><div class="sc">${t[0]} - ${t[1]}</div><div class="sc" style="color:var(--brass-hi)">${esc(S.names[w])}: ${tally(w)||"—"}</div><button class="btn primary" style="min-width:200px">لعبة جديدة</button>`;
-  d.querySelector("button").onclick=()=>{d.remove();newGame()};document.body.append(d);confetti();
+  const w=t[0]>t[1]?0:1;award(w);S.over=true;save();render();showWin();
+}
+function showWin(){
+  const t=[tot(0),tot(1)],w=t[0]>t[1]?0:1;sfx("win");
+  const d=document.createElement("div");d.className="win done";d.innerHTML=`<div class="big">${esc(S.names[w])} فازوا! 🎉</div><div class="sc">${t[0]} - ${t[1]}</div><div class="sc" style="color:var(--brass-hi)">${esc(S.names[w])}: ${tally(w)||"—"}</div><div class="row" style="width:min(320px,90vw)"><button class="btn" data-x="close">شوف القيد</button><button class="btn primary" data-x="new">لعبة جديدة</button></div>`;
+  d.querySelector('[data-x="close"]').onclick=()=>d.remove();d.querySelector('[data-x="new"]').onclick=()=>{d.remove();newGame()};document.body.append(d);confetti();
 }
 function newGame(){S.rounds=[];S.over=false;S.prev=null;save();render()}
 $("#add").onclick=()=>{
@@ -94,7 +98,7 @@ $("#end").onclick=()=>{
   const d=document.createElement("div");d.className="win";
   d.innerHTML=`<div class="big" style="font-size:2rem">تنهي القيد؟</div><p class="muted" style="max-width:300px">بينمسح كل شي: الجولات والشوط والصناديق وأسماء الفرق، وتطلع من الصفحة.</p><div class="row" style="width:min(320px,90vw)"><button class="btn" data-x="no">لا، كمّل</button><button class="btn red" data-x="yes">إي، أنهِ القيد</button></div>`;
   d.querySelector('[data-x="no"]').onclick=()=>d.remove();
-  d.querySelector('[data-x="yes"]').onclick=()=>{try{localStorage.removeItem(KEY)}catch{}location.href="/"};
+  d.querySelector('[data-x="yes"]').onclick=()=>{Share.end();try{localStorage.removeItem(KEY)}catch{}setTimeout(()=>location.href="/",200)};
   document.body.append(d);
 };
 $("#hist").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;if(!confirm("تحذف هالجولة؟"))return;S.rounds.splice(+b.dataset.del,1);if(S.over)unaward();S.over=false;save();render()};
@@ -102,6 +106,11 @@ $("#hist").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;if(!c
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),1600)}
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.className="conf";c.width=innerWidth;c.height=innerHeight;document.body.append(c);const x=c.getContext("2d"),cols=["#e9c46a","#7fc4ae","#efe3c8","#d06c58"];const P=Array.from({length:120},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*3,r:3+Math.random()*4,a:Math.random()*6,col:cols[Math.random()*4|0]}));let f=0;(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.col;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});if(++f<240)requestAnimationFrame(d);else c.remove()})()}
 render();
+Share.init({fresh:()=>{document.querySelectorAll(".win:not(.sh-p)").forEach(d=>d.remove());newGame()},kind:"baloot",key:BASE,get:()=>S,set:s=>{
+  const was=S.over,o=[tot(0),tot(1)];S=s;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+  render([0,1].map(i=>tot(i)!==o[i]));
+  if(!S.over)document.querySelectorAll(".win.done").forEach(d=>d.remove());else if(!was)showWin();
+}});
 </script>
 </body>
 </html>

@@ -104,9 +104,10 @@
     <div class="row" style="margin-top:10px"><button class="btn sm" id="undo">↶ تراجع</button><button class="btn sm red" id="reset">قيد جديد</button></div>
   </section>
 </main>
+<script src="/score-share.js"></script>
 <script>
 "use strict";
-const KEY="diwan.trix.v2",KINGS=4,PER=5,TOTAL=KINGS*PER,CARDS=13;
+const BASE="diwan.trix.v2",KEY=Share.key(BASE),KINGS=4,PER=5,TOTAL=KINGS*PER,CARDS=13;
 const REQS=[["king","الشايب"],["queens","بنات"],["trix","تركس"],["dimen","ديمن"],["tricks","لطوش"]];
 // كل شي يزيد القيد إلا التركس ينقصه. المعلون دبل، وآخر كرت غلام = 300 مهما كان المركز
 const PTS={king:75,queen:25,dimen:10,tricks:15,trix:[200,150,100,50],jack:300};
@@ -116,7 +117,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const fmt=n=>n>0?"+"+n:n<0?"\u2212"+(-n):"0";
 const num=n=>`<bdi class="n ${n<0?"minus":n>0?"plus":""}">${fmt(n)}</bdi>`;
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&Array.isArray(s.seats)&&Array.isArray(s.rounds)?s:null}catch{return null}};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}Share.push()};
 // seats: الأسماء حسب القعدة، كل واحد على يمين اللي قبله. first: منو أول مملكة
 let S=load()||{seats:["","","",""],first:0,mode:"solo",on:false,rounds:[]};
 // القيود المسجلة بالشكل القديم (كل بنت بروحها) تتحول للجديد
@@ -242,7 +243,8 @@ function result(){
   const r=o.map((x,i)=>({x,t:t[i],s:st(i)})).sort((a,b)=>a.t-b.t),w=r.filter(a=>a.s>0);
   const big=team()?(L<0?"تعادل على الأخير!":`${w.map(a=>esc(a.x)).join(" و")} فازوا! 🎉`):w.length?"مبروك للفايز! 🎉":"محد طلع بالماينس";
   const why=team()&&L>=0?`الأخير ${esc(o[L])} وسحب معاه ${esc(o[mate(L)])}`:`خلصت الـ ${TOTAL} جولة`;
-  const d=document.createElement("div");d.className="win";
+  document.querySelectorAll(".win.done").forEach(x=>x.remove());
+  const d=document.createElement("div");d.className="win done";
   d.innerHTML=`<div class="muted">${why}</div><div class="big" style="font-size:clamp(1.5rem,7.5vw,2.2rem)">${big}</div><ul class="rank">${r.map(a=>`<li><b>${esc(a.x)}</b>${num(a.t)}<span class="${a.s>0?"minus":a.s<0?"plus":"muted"}">${a.s>0?"فايز":a.s<0?"خسران":team()?"تعادل":"صفر"}</span></li>`).join("")}</ul><div class="row" style="width:min(340px,90vw)"><button class="btn" data-x="close">شوف القيد</button><button class="btn primary" data-x="new">قيد جديد</button></div>`;
   d.querySelector('[data-x="close"]').onclick=()=>d.remove();d.querySelector('[data-x="new"]').onclick=()=>{d.remove();fresh()};
   document.body.append(d);if(w.length){sfx("win");confetti()}
@@ -259,6 +261,14 @@ $("#hist").onclick=e=>{const kg=e.target.closest("[data-kg]");if(kg){const k=+kg
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),1600)}
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.className="conf";c.width=innerWidth;c.height=innerHeight;document.body.append(c);const x=c.getContext("2d"),cols=["#e9c46a","#7fc4ae","#efe3c8","#d06c58"];const P=Array.from({length:120},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*3,r:3+Math.random()*4,a:Math.random()*6,col:cols[Math.random()*4|0]}));let f=0;(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.col;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});if(++f<240)requestAnimationFrame(d);else c.remove()})()}
 render();
+Share.init({fresh:()=>{document.querySelectorAll(".win:not(.sh-p)").forEach(d=>d.remove());fresh()},kind:"trix",key:BASE,get:()=>S,set:s=>{
+  const was=S.on&&done(),n=S.rounds.length,on=S.on,o=S.on?units().map((_,i)=>tot(i)):[];S=s;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+  if(n!==S.rounds.length||on!==S.on){if(F&&S.on)toast("غيرك سجل الجولة");F=null;open=cur()}
+  const a=document.activeElement,at=a&&a.dataset?a.dataset.seat:null;
+  render(units().map((_,i)=>tot(i)!==o[i]));
+  if(at&&!S.on){const x=document.querySelector(`[data-seat="${at}"]`);x.focus();x.setSelectionRange(x.value.length,x.value.length)} // لا يضيع عليه مكان الكتابة
+  if(!(S.on&&done()))document.querySelectorAll(".win.done").forEach(d=>d.remove());else if(!was)result();
+}});
 </script>
 </body>
 </html>
