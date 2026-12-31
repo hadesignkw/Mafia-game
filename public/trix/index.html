@@ -41,8 +41,10 @@
 .pick{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px}
 .pick .chip{border-radius:11px;padding:6px 2px;min-height:44px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick.lg{grid-template-columns:1fr 1fr}.pick.lg .chip{min-height:50px;font-size:1rem}
-.cnt.qn{grid-template-columns:1fr 44px 26px 44px 104px}
-.qn .ann{padding:4px 2px;font-size:.82rem;min-height:44px;white-space:nowrap}.qn .ann:disabled{opacity:.35}
+.cnt.qn{grid-template-columns:minmax(0,1fr) 38px 22px 38px 46px 22px 38px;gap:4px}.cnt.qn>:nth-child(5){margin-inline-start:8px}.cnt.qh>*{margin:0!important}
+.qn .btn{min-height:44px}
+.qn .an{color:#ffb4a3}.qn .btn.an{border-color:#d06c5899}
+.qh{font-size:.78rem;font-weight:600;text-align:center;padding-bottom:0!important}.qh span:nth-child(2){grid-column:2/5}.qh span:nth-child(3){grid-column:5/8}
 .ann{min-height:36px;border-radius:11px}
 .ann.on{background:var(--blood);border-color:var(--blood);color:#240a05}
 .cnt{display:grid;grid-template-columns:1fr 44px 44px 44px auto;gap:6px;align-items:center;padding:5px 0}
@@ -114,7 +116,7 @@ const PTS={king:75,queen:25,dimen:10,tricks:15,trix:[200,150,100,50],jack:300};
 const QUEENS=4,PLACES=["الأول","الثاني","الثالث","الرابع"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt=n=>n>0?"+"+n:n<0?"\u2212"+(-n):"0";
+const fmt=n=>n<0?"\u2212"+(-n):String(n);
 const num=n=>`<bdi class="n ${n<0?"minus":n>0?"plus":""}">${fmt(n)}</bdi>`;
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&Array.isArray(s.seats)&&Array.isArray(s.rounds)?s:null}catch{return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}Share.push()};
@@ -153,7 +155,7 @@ const label=q=>REQS.find(r=>r[0]===q)[1];
 function what(r){
   const o=order();
   if(r.req==="king")return`أكله ${esc(o[r.who])}${r.ann?" (معلون)":""}`;
-  if(r.req==="queens")return r.qs.map((a,i)=>{const m=a.filter(Boolean).length;return a.length?`${esc(o[i])} ${a.length}${m?` (${m===a.length&&m===1?"معلونة":m+" معلونة"})`:""}`:""}).filter(Boolean).join(" · ");
+  if(r.req==="queens")return r.qs.map((a,i)=>{const m=a.filter(Boolean).length,k=a.length-m;return a.length?`${esc(o[i])} ${[k&&`${k} عادية`,m&&`${m} معلونة`].filter(Boolean).join(" و")}`:""}).filter(Boolean).join(" · ");
   if(r.req==="trix")return r.fin.map((p,i)=>`${PLACES[i]} ${esc(o[p])}${r.jack.includes(p)?" (غلام)":""}`).join(" · ");
   return r.c.map((c,i)=>c?`${esc(o[i])} ${c}`:"").filter(Boolean).join(" · ");
 }
@@ -208,7 +210,9 @@ function entry(){
     b=`<p class="left" style="margin:0 0 8px">منو أكل الشايب؟</p><div class="pick lg">${chips(F.who,"data-king")}</div><button class="chip ann ${F.ann?"on":""}" id="kann" aria-pressed="${F.ann}" style="width:100%;margin-top:8px;min-height:46px">${F.ann?"✓ معلون (150)":"معلون؟"}</button>`;
   }else if(F.req==="queens"){
     const left=QUEENS-F.qs.flat().length;
-    b=`<p class="left" style="margin:0 0 4px">جم بنت أكل كل واحد؟ · ${left?`باقي ${left}`:"✓ كملوا 4"}</p>`+u.map((x,i)=>{const n=F.qs[i].length,m=F.qs[i].filter(Boolean).length;return`<div class="cnt qn"><span class="nmx">${esc(x)}</span><button class="btn" data-qp="${i}" ${left?"":"disabled"} aria-label="زيد ${esc(x)}">+</button><b>${n}</b><button class="btn" data-qm="${i}" ${n?"":"disabled"} aria-label="نقص ${esc(x)}">−</button><button class="chip ann ${m?"on":""}" data-qa="${i}" ${n?"":"disabled"} aria-pressed="${m>0}">${m?`✓ ${n>1?m+" ":""}معلونة`:"معلونة؟"}</button></div>`}).join("");
+    b=`<p class="left" style="margin:0 0 4px">جم بنت أكل كل واحد؟ · ${left?`باقي ${left}`:"✓ كملوا 4"}</p>`+'<div class="cnt qn qh"><span></span><span>عادية</span><span class="an">معلونة</span></div>'+u.map((x,i)=>{
+      const m=F.qs[i].filter(Boolean).length,k=F.qs[i].length-m,one=(a,n)=>{const c=a?" an":"",t=a?"معلونة":"عادية";return`<button class="btn${c}" data-qp="${i}" data-a="${a}" ${left?"":"disabled"} aria-label="زيد بنت ${t} على ${esc(x)}">+</button><b class="${c}">${n}</b><button class="btn${c}" data-qm="${i}" data-a="${a}" ${n?"":"disabled"} aria-label="نقص بنت ${t} من ${esc(x)}">−</button>`};
+      return`<div class="cnt qn"><span class="nmx">${esc(x)}</span>${one(0,k)}${one(1,m)}</div>`}).join("");
   }else if(F.req==="trix"){
     const o=order();
     b=F.fin.map((p,i)=>`<div class="fin"><span>${PLACES[i]}: ${esc(o[p])}</span><button class="chip ann ${F.jack.includes(p)?"on":""}" data-jk="${p}" aria-pressed="${F.jack.includes(p)}">${F.jack.includes(p)?"✓ آخره غلام":"آخره غلام؟"}</button>${num(-(F.jack.includes(p)?PTS.jack:PTS.trix[i]))}</div>`).join("");
@@ -222,7 +226,7 @@ function entry(){
   E.innerHTML=`<div class="qrow"><p class="q">${label(F.req)} <span class="muted small">· مملكة ${esc(order()[k])}</span></p><button class="btn sm" id="bk">رجوع</button></div><div>${b}</div><button class="btn primary wide" id="rec" ${ok?"":"disabled"}>${F.edit!==undefined?"احفظ التعديل":"سجّل"}</button>`;
   const on=(s,f)=>E.querySelectorAll(s).forEach(x=>x.onclick=()=>{f(x.dataset);entry()});
   on("[data-king]",d=>F.who=+d.u);on("#kann",()=>F.ann=!F.ann);
-  on("[data-qp]",d=>F.qs[+d.qp].push(false));on("[data-qm]",d=>F.qs[+d.qm].pop());on("[data-qa]",d=>{const a=F.qs[+d.qa],m=(a.filter(Boolean).length+1)%(a.length+1);F.qs[+d.qa]=a.map((_,k)=>k<m)});
+  on("[data-qp]",d=>F.qs[+d.qp].push(d.a==="1"));on("[data-qm]",d=>{const a=F.qs[+d.qm];a.splice(a.indexOf(d.a==="1"),1)});
   on("[data-fin]",d=>{F.fin.push(+d.fin);if(F.fin.length===3)F.fin.push([0,1,2,3].find(i=>!F.fin.includes(i)))});
   on("[data-jk]",d=>{const p=+d.jk;F.jack=F.jack.includes(p)?F.jack.filter(x=>x!==p):[...F.jack,p]});
   on("#refin",()=>{F.fin=[];F.jack=[]});
