@@ -122,7 +122,7 @@ function hist(){
   if(openN!==S.rounds.length){openN=S.rounds.length;openR=openN-1} // جولة جديدة: تنفتح بروحها ويتسكر اللي قبلها
   $("#hist").innerHTML=S.rounds.map((r,k)=>{
     const on=k===openR,w=winner(r),rows=[0,1].map(i=>{const was=run[i];run[i]+=r.p[i];return`<div class="rr ${i?"them":"us"}"><span>${esc(S.names[i])}</span><bdi>${was}</bdi><bdi>${fmt(r.p[i])}</bdi><bdi class="now">${run[i]}</bdi></div>`}).join("");
-    return`<li class="${on?"open":""}"><button class="rt" data-r="${k}" aria-expanded="${on}"><b>الجولة ${k+1}</b>${kind(r)?`<em>${esc(kind(r))}</em>`:""}<span class="${w<0?"":w?"them":"us"}">${w<0?"تسجيل يدوي":"هند "+esc(S.names[w])}</span><i>▾</i></button>${on?`<div class="bd"><div class="rr rh"><span></span><span>كان</span><span>الجولة</span><span>صار</span></div>${rows}<div class="ft">${down(r)?`<p class="ty">${esc(down(r))}</p>`:""}<button class="ed" data-ed="${k}">تعديل</button></div></div>`:""}</li>`}).reverse().join("");
+    return`<li class="${on?"open":""}"><button class="rt" data-r="${k}" aria-expanded="${on}"><b>الجولة ${k+1}</b>${kind(r)?`<em>${esc(kind(r))}</em>`:""}<span class="${w<0?"":w?"them":"us"}">${w<0?"تسجيل يدوي":(kind(r)?"":"هند ")+esc(S.names[w])}</span><i>▾</i></button>${on?`<div class="bd"><div class="rr rh"><span></span><span>كان</span><span>الجولة</span><span>صار</span></div>${rows}<div class="ft">${down(r)?`<p class="ty">${esc(down(r))}</p>`:""}<button class="ed" data-ed="${k}">تعديل</button></div></div>`:""}</li>`}).reverse().join("");
 }
 function render(bump){
   const t=[tot(0),tot(1)],lead=t[0]===t[1]?-1:t[0]<t[1]?0:1;
